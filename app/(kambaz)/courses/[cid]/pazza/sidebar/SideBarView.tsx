@@ -11,6 +11,8 @@ import {
 } from "../../../../store/pazzaTypes";
 import { dummyPostsFor } from "../dummyPosts";
 import PostListItem from "./PostListItem";
+import PostGroupSection from "./PostGroupSection";
+import { groupPosts } from "./groupPosts";
 import {
   FaCaretLeft,
   FaCaretRight,
@@ -141,15 +143,24 @@ export default function SideBarView({
           No posts found
         </div>
       ) : (
-        <ul id="wd-pazza-post-list" className="bg-gray-50 m-0 list-none px-2 py-0">
-          {visiblePosts.map((post) => (
-            <PostListItem
-              key={post._id}
-              post={post}
-              href={postHref(post._id)}
-              selected={post._id === selectedPostId}
-              byInstructor={isInstructor(roleOf(post.author))}
-            />
+        <ul id="wd-pazza-post-list" className="bg-gray-50 m-0 list-none p-0">
+          {groupPosts(visiblePosts).map((group) => (
+            <PostGroupSection
+              key={group.key}
+              groupKey={group.key}
+              label={group.label}
+              count={group.posts.length}
+            >
+              {group.posts.map((post) => (
+                <PostListItem
+                  key={post._id}
+                  post={post}
+                  href={postHref(post._id)}
+                  selected={post._id === selectedPostId}
+                  byInstructor={isInstructor(roleOf(post.author))}
+                />
+              ))}
+            </PostGroupSection>
           ))}
         </ul>
       )}
