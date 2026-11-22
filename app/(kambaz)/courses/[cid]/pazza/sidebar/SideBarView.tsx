@@ -3,13 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useParams, usePathname, useSearchParams } from "next/navigation";
-import { useAccountContext } from "../../../account/AccountContext";
+import { useAccountContext } from "../../../../account/AccountContext";
 import {
   INSTRUCTORS,
   isInstructor,
   type Post,
-} from "../../../store/pazzaTypes";
-import { dummyPostsFor } from "./dummyPosts";
+} from "../../../../store/pazzaTypes";
+import { dummyPostsFor } from "../dummyPosts";
 import PostListItem from "./PostListItem";
 import {
   FaCaretLeft,
@@ -19,7 +19,7 @@ import {
 } from "react-icons/fa";
 
 // List of Posts Sidebar (LOPS): toggle button, New Post, search, and (Step 3) the list of posts
-export default function Sidebar({
+export default function SideBarView({
   open,
   onToggle,
 }: {
@@ -99,16 +99,16 @@ export default function Sidebar({
       className="flex w-full shrink-0 flex-col border-e border-neutral-300 bg-white md:w-80"
     >
       {/* Toggle List of Posts Sidebar (TLOPS) */}
-      <div className="flex items-center border-b border-neutral-300 bg-neutral-100">
+      <div className="flex items-center border-b border-neutral-300">
         <button
           type="button"
           id="wd-pazza-toggle-sidebar"
           onClick={onToggle}
-          className="p-2 text-xl text-neutral-600 hover:text-red-700"
+          className="p-2 text-xs text-neutral-600 hover:text-red-700 items-center"
           aria-label="Hide list of posts"
           title="Hide list of posts"
         >
-          <FaCaretLeft />
+          <FaCaretLeft /> hide side bar
         </button>
       </div>
 
@@ -117,7 +117,7 @@ export default function Sidebar({
         <Link
           href={`${pathname}?${newPostParams.toString()}`}
           id="wd-pazza-new-post"
-          className="inline-flex shrink-0 items-center gap-1 rounded bg-red-700 px-3 py-1.5 text-sm font-medium text-white no-underline"
+          className="inline-flex shrink-0 items-center gap-1 rounded bg-[#9FE2BF] px-3 py-1.5 text-sm font-medium text-black no-underline"
         >
           <FaRegFileAlt /> New Post
         </Link>
@@ -128,7 +128,7 @@ export default function Sidebar({
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search or add a post..."
+            placeholder="Search..."
             aria-label="Search posts"
             className="w-full rounded border border-neutral-300 py-1.5 pr-2 pl-7 text-sm"
           />
@@ -141,7 +141,7 @@ export default function Sidebar({
           No posts found
         </div>
       ) : (
-        <ul id="wd-pazza-post-list" className="m-0 list-none px-2 py-0">
+        <ul id="wd-pazza-post-list" className="bg-gray-50 m-0 list-none px-2 py-0">
           {visiblePosts.map((post) => (
             <PostListItem
               key={post._id}

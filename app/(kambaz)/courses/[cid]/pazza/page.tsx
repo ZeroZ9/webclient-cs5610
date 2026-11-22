@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useState } from "react";
-import Sidebar from "./Sidebar";
+import SideBarView from "./sidebar/SideBarView";
 
 // Questions and Answers Screen (Q&AS): posts sidebar on the left, post screen on the right
 export default function PazzaQA() {
@@ -9,9 +9,9 @@ export default function PazzaQA() {
 
   return (
     <div id="wd-pazza-qa" className="flex min-h-[70vh] flex-col md:flex-row">
-      {/* Sidebar reads the URL's query string, which Next.js wants inside Suspense */}
+      {/* SideBarView reads the URL's query string, which Next.js wants inside Suspense */}
       <Suspense fallback={null}>
-        <Sidebar
+        <SideBarView
           open={sidebarOpen}
           onToggle={() => setSidebarOpen(!sidebarOpen)}
         />

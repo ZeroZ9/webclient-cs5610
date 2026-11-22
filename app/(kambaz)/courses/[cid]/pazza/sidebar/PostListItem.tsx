@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { Post } from "../../../store/pazzaTypes";
+import type { Post } from "../../../../store/pazzaTypes";
 
 // "<p>Hi <b>all</b></p>" -> "Hi all", for the short preview under the summary
 const toPlainText = (html: string) =>
@@ -62,7 +62,7 @@ export default function PostListItem({
             {formatTime(post.createdAt)}
           </span>
         </div>
-        <p className="m-0 mt-1 line-clamp-3 text-xs text-neutral-600">
+        <p className="m-0 mt-4 line-clamp-3 text-xs text-neutral-600">
           {toPlainText(post.details)}
         </p>
       </Link>

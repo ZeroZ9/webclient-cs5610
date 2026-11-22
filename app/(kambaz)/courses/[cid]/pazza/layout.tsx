@@ -2,8 +2,8 @@
 
 import { Suspense, type ReactNode } from "react";
 import { useParams, usePathname } from "next/navigation";
-import PazzaNavBar from "./PazzaNavBar";
-import FolderFilters from "./FolderFilters";
+import NavigationView from "./navbar/NavigationView";
+import FolderFilterView from "./folderFilters/FolderFilterView";
 
 export default function PazzaLayout({
   children,
@@ -17,11 +17,11 @@ export default function PazzaLayout({
     <div id="wd-pazza" className="border border-neutral-300 rounded-t-lg">
       {/* Both bars stay pinned at the top together while the content scrolls */}
       <div className="sticky top-0 z-20">
-        <PazzaNavBar />
+        <NavigationView />
         {!onManage && (
-          // FolderFilters reads the URL's ?folder=, which Next.js wants inside Suspense
+          // FolderFilterView reads the URL's ?folder=, which Next.js wants inside Suspense
           <Suspense fallback={null}>
-            <FolderFilters />
+            <FolderFilterView />
           </Suspense>
         )}
       </div>

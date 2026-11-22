@@ -7,7 +7,7 @@ import {
   useSearchParams,
 } from "next/navigation";
 import { FaFolder } from "react-icons/fa";
-import type { Folder } from "../../../store/pazzaTypes";
+import type { Folder } from "../../../../store/pazzaTypes";
 
 const DEFAULT_FOLDER_NAMES = [
   "hw1",
@@ -25,7 +25,7 @@ const DEFAULT_FOLDER_NAMES = [
 
 // Folder Filters (FF): pick one folder to filter the list of posts.
 // The selection lives in the URL (?folder=<id>) so it survives a refresh.
-export default function FolderFilters() {
+export default function FolderFilterView() {
   const { cid } = useParams<{ cid: string }>();
   const pathname = usePathname();
   const router = useRouter();

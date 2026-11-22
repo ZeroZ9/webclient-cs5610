@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import { FaUserCircle } from "react-icons/fa";
-import { useCoursesStore } from "../../../store/coursesStore";
-import { useAccountContext } from "../../../account/AccountContext";
-import { isInstructor } from "../../../store/pazzaTypes";
+import { useCoursesStore } from "../../../../store/coursesStore";
+import { useAccountContext } from "../../../../account/AccountContext";
+import { isInstructor } from "../../../../store/pazzaTypes";
 
 // Pazza Navigation Bar (PNB): stays at the top of every Pazza screen while scrolling
-export default function PazzaNavBar() {
+export default function NavigationView() {
   const { cid } = useParams<{ cid: string }>();
   const pathname = usePathname() ?? "";
   const course = useCoursesStore((state) =>
