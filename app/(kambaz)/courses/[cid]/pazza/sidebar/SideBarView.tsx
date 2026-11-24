@@ -4,12 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { useParams, usePathname, useSearchParams } from "next/navigation";
 import { useAccountContext } from "../../../../account/AccountContext";
-import {
-  INSTRUCTORS,
-  isInstructor,
-  type Post,
-} from "../../../../store/pazzaTypes";
+import { isInstructor } from "../../../../store/pazzaTypes";
 import { dummyPostsFor } from "../dummyPosts";
+import { canSeePost } from "../visibility";
 import PostListItem from "./PostListItem";
 import PostGroupSection from "./PostGroupSection";
 import { groupPosts } from "./groupPosts";
@@ -43,22 +40,10 @@ export default function SideBarView({
   const folder = searchParams.get("folder");
   const selectedPostId = searchParams.get("post");
 
-  // Who can see a post: everyone if it's for the class; otherwise the author,
-  // the users listed in visibleTo, and instructors when INSTRUCTORS is listed.
-  // (The server will enforce this too once posts come from it.)
-  const canSee = (post: Post) => {
-    if (post.visibility === "CLASS") return true;
-    if (!currentUser) return false;
-    return (
-      post.author === currentUser._id ||
-      post.visibleTo.includes(currentUser._id) ||
-      (post.visibleTo.includes(INSTRUCTORS) && isInstructor(currentUser.role))
-    );
-  };
-
+  // Private posts are hidden unless canSeePost allows them (rule lives in ../visibility.ts)
   const query = search.trim().toLowerCase();
   const visiblePosts = dummyPostsFor(cid)
-    .filter(canSee)
+    .filter((post) => canSeePost(post, currentUser))
     .filter((post) => !folder || post.folders.includes(folder))
     .filter(
       (post) =>

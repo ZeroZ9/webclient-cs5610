@@ -2,6 +2,7 @@
 
 import { Suspense, useState } from "react";
 import SideBarView from "./sidebar/SideBarView";
+import PostScreenView from "./postScreen/PostScreenView";
 
 // Questions and Answers Screen (Q&AS): posts sidebar on the left, post screen on the right
 export default function PazzaQA() {
@@ -17,12 +18,11 @@ export default function PazzaQA() {
         />
       </Suspense>
 
-      {/* Post Screen (PS): Class at a Glance, a post, or the New Post form (later steps) */}
-      <main
-        id="wd-pazza-post-screen"
-        className="min-w-0 flex-1 p-4 text-neutral-500"
-      >
-        Class at a Glance
+      {/* Post Screen (PS): Class at a Glance, a post, or the New Post form */}
+      <main id="wd-pazza-post-screen" className="min-w-0 flex-1 bg-neutral-50">
+        <Suspense fallback={null}>
+          <PostScreenView />
+        </Suspense>
       </main>
     </div>
   );

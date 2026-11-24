@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { FaQuestion, FaRegStickyNote } from "react-icons/fa";
 import type { Post } from "../../../../store/pazzaTypes";
 
 // "<p>Hi <b>all</b></p>" -> "Hi all", for the short preview under the summary
@@ -56,6 +57,15 @@ export default function PostListItem({
                 Private
               </span>
             )}
+            {/* Type symbol only: light red ? for questions, light yellow note for notes */}
+            {post.type === "QUESTION" ? (
+              <FaQuestion className="me-1 inline align-[-2px] text-xs text-red-400" />
+            ) : (
+              <FaRegStickyNote className="me-1 inline align-[-2px] text-xs text-yellow-500" />
+            )}
+            <span className="sr-only">
+              {post.type === "QUESTION" ? "Question: " : "Note: "}
+            </span>
             {post.summary}
           </div>
           <span className="shrink-0 text-xs text-neutral-500">
