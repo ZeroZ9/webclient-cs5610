@@ -6,10 +6,10 @@ import { useParams, usePathname, useSearchParams } from "next/navigation";
 import { useAccountContext } from "../../../../account/AccountContext";
 import { isInstructor } from "../../../../store/pazzaTypes";
 import { usePostsStore } from "../../../../store/postsStore";
-import { canSeePost } from "../visibility";
+import { canSeePost } from "../viewModels/visibility";
 import PostListItem from "./PostListItem";
 import PostGroupSection from "./PostGroupSection";
-import { groupPosts } from "./groupPosts";
+import { groupPosts } from "../viewModels/groupPosts";
 import {
   FaCaretLeft,
   FaCaretRight,

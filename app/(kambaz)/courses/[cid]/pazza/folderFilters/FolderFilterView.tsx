@@ -7,21 +7,7 @@ import {
   useSearchParams,
 } from "next/navigation";
 import { FaFolder } from "react-icons/fa";
-import type { Folder } from "../../../../store/pazzaTypes";
-
-const DEFAULT_FOLDER_NAMES = [
-  "hw1",
-  "hw2",
-  "hw3",
-  "hw4",
-  "hw5",
-  "hw6",
-  "project",
-  "exam",
-  "logistics",
-  "other",
-  "office_hours",
-];
+import { defaultFoldersFor } from "../viewModels/folders";
 
 // Folder Filters (FF): pick one folder to filter the list of posts.
 // The selection lives in the URL (?folder=<id>) so it survives a refresh.
@@ -32,11 +18,8 @@ export default function FolderFilterView() {
   const searchParams = useSearchParams();
   const selected = searchParams.get("folder");
 
-  const folders: Folder[] = DEFAULT_FOLDER_NAMES.map((name) => ({
-    _id: name,
-    course: cid,
-    name,
-  }));
+  // TEMPORARY default folders (shared with the New Post form) until they come from the server
+  const folders = defaultFoldersFor(cid);
 
   // Click a folder to select it; click it again to clear the filter
   const selectFolder = (folderId: string) => {

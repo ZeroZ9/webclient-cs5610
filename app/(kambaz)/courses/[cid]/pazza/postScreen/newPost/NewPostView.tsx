@@ -1,0 +1,146 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import {
+  useParams,
+  usePathname,
+  useRouter,
+  useSearchParams,
+} from "next/navigation";
+import { useAccountContext } from "../../../../../account/AccountContext";
+import { usePostsStore } from "../../../../../store/postsStore";
+import { isInstructor } from "../../../../../store/pazzaTypes";
+import enrollmentsJson from "../../../../../database/enrollments.json";
+import { defaultFoldersFor } from "../../viewModels/folders";
+import {
+  createPostFromDraft,
+  emptyDraft,
+  validateDraft,
+  type PostDraft,
+  type PostDraftErrors,
+} from "../../viewModels/postForm";
+import RichTextEditor from "../RichTextEditor";
+import FormRow from "./FormRow";
+import PostTypeField from "./PostTypeField";
+import PostToField from "./PostToField";
+import FolderSelectField from "./FolderSelectField";
+import SummaryField from "./SummaryField";
+
+// New Post Screen (NPS): create a Question or Note.
+// Holds the draft and puts the fields together; each field is its own component.
+export default function NewPostView() {
+  const { cid } = useParams<{ cid: string }>();
+  const pathname = usePathname();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const { currentUser, users } = useAccountContext();
+  const addPost = usePostsStore((state) => state.addPost);
+
+  const [draft, setDraft] = useState<PostDraft>(emptyDraft);
+  const [errors, setErrors] = useState<PostDraftErrors>({});
+  // Change some fields of the draft, keep the rest
+  const update = (changes: Partial<PostDraft>) =>
+    setDraft({ ...draft, ...changes });
+
+  if (!currentUser) {
+    return (
+      <div className="p-4 text-sm text-neutral-600">
+        Please sign in to create a post.
+      </div>
+    );
+  }
+
+  // TEMPORARY: the course roster from the local JSON, until the server provides it
+  const courseUsers = users.filter(
+    (user) =>
+      user._id !== currentUser._id &&
+      enrollmentsJson.some((e) => e.course === cid && e.user === user._id),
+  );
+
+  // Cancel: back to Class at a Glance (no ?new), keeping the folder filter
+  const cancelParams = new URLSearchParams(searchParams.toString());
+  cancelParams.delete("new");
+  const cancelQuery = cancelParams.toString();
+  const cancelHref = cancelQuery ? `${pathname}?${cancelQuery}` : pathname;
+
+  const submit = () => {
+    const found = validateDraft(draft);
+    setErrors(found);
+    if (Object.keys(found).length > 0) return;
+
+    const post = createPostFromDraft(draft, cid, currentUser._id);
+    addPost(post);
+    // Open the new post. Drop the folder filter so the new post is sure to be listed.
+    router.push(`${pathname}?post=${post._id}`);
+  };
+
+  return (
+    <form
+      id="wd-pazza-new-post"
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        submit();
+      }}
+      className="m-4 flex flex-col gap-5 rounded-lg border border-neutral-200 bg-white p-4 shadow-sm"
+    >
+      <PostTypeField value={draft.type} onChange={(type) => update({ type })} />
+
+      <PostToField
+        visibility={draft.visibility}
+        visibleTo={draft.visibleTo}
+        courseUsers={courseUsers}
+        error={errors.visibleTo}
+        onVisibilityChange={(visibility) => update({ visibility })}
+        onVisibleToChange={(visibleTo) => update({ visibleTo })}
+      />
+
+      <FolderSelectField
+        folders={defaultFoldersFor(cid)}
+        selected={draft.folders}
+        manageHref={
+          isInstructor(currentUser.role)
+            ? `/courses/${cid}/pazza/manage`
+            : undefined
+        }
+        error={errors.folders}
+        onChange={(folders) => update({ folders })}
+      />
+
+      <SummaryField
+        value={draft.summary}
+        error={errors.summary}
+        onChange={(summary) => update({ summary })}
+      />
+
+      <FormRow label="Details" error={errors.details}>
+        <RichTextEditor
+          id="wd-pazza-post-details-input"
+          value={draft.details}
+          onChange={(details) => update({ details })}
+          invalid={!!errors.details}
+        />
+      </FormRow>
+
+      {/* Buttons */}
+      <div className="flex flex-wrap items-center gap-2 md:ps-32">
+        <button
+          type="submit"
+          id="wd-pazza-post-submit"
+          className="rounded bg-red-700 px-4 py-1.5 text-sm font-medium text-white"
+        >
+          {draft.type === "QUESTION" ? "Post My Question" : "Post My Note"}
+        </button>
+        <Link
+          href={cancelHref}
+          id="wd-pazza-post-cancel"
+          className="rounded border border-neutral-300 bg-white px-4 py-1.5 text-sm text-neutral-700 no-underline"
+        >
+          Cancel
+        </Link>
+        <span className="text-xs text-neutral-500">* Required fields</span>
+      </div>
+    </form>
+  );
+}

@@ -1,6 +1,6 @@
 // TEMPORARY dummy data to check the Pazza UI. Replaced by the server in later steps.
 // Dates are relative to now so posts always land in Today / Yesterday / Last Week / older weeks.
-import type { Post } from "../../../store/pazzaTypes";
+import type { Post } from "../../../../store/pazzaTypes";
 
 const hoursAgo = (hours: number) =>
   new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();

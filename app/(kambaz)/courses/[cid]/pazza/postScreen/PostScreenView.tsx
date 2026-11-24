@@ -4,8 +4,9 @@ import { useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { useAccountContext } from "../../../../account/AccountContext";
 import { usePostsStore } from "../../../../store/postsStore";
-import { canSeePost } from "../visibility";
+import { canSeePost } from "../viewModels/visibility";
 import PostView from "./PostView";
+import NewPostView from "./newPost/NewPostView";
 
 // Post Screen (PS): the right side of Q&A. What it shows depends on the URL:
 //   ?post=<id>  -> that post (or "Post not found")
@@ -28,9 +29,7 @@ export default function PostScreenView() {
   }, [postId, canSee, currentUser, viewPost]);
 
   if (isNew) {
-    return (
-      <Placeholder title="New Post" note="The New Post form comes in Step 4." />
-    );
+    return <NewPostView />;
   }
 
   if (postId) {

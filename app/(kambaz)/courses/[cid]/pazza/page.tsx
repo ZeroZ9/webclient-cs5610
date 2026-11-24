@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import SideBarView from "./sidebar/SideBarView";
 import PostScreenView from "./postScreen/PostScreenView";
 import { usePostsStore } from "../../../store/postsStore";
-import { dummyPostsFor } from "./dummyPosts";
+import { dummyPostsFor } from "./viewModels/dummyPosts";
 
 // Questions and Answers Screen (Q&AS): posts sidebar on the left, post screen on the right
 export default function PazzaQA() {

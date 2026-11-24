@@ -9,7 +9,8 @@ import {
 } from "react-icons/fa";
 import { useAccountContext } from "../../../../account/AccountContext";
 import { isInstructor, type Post } from "../../../../store/pazzaTypes";
-import { canEditPost } from "../visibility";
+import { canEditPost } from "../viewModels/visibility";
+import { richTextClasses, sanitizeHtml } from "../viewModels/sanitize";
 
 // "Nov 22, 2026, 3:04 PM"
 const formatDateTime = (iso: string) =>
@@ -86,12 +87,11 @@ export default function PostView({ post }: { post: Post }) {
           )}
         </h1>
 
-        {/* Details: HTML from the rich text editor.
-            Dummy data only for now; Step 4 sanitizes user HTML before rendering it. */}
+        {/* Details: HTML from the rich text editor, sanitized so it can't run scripts */}
         <div
           id="wd-pazza-post-details"
-          className="text-sm leading-relaxed text-neutral-800 [&_code]:rounded [&_code]:bg-neutral-100 [&_code]:px-1 [&_p]:mb-2"
-          dangerouslySetInnerHTML={{ __html: post.details }}
+          className={richTextClasses}
+          dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.details) }}
         />
 
         {/* Folders */}
