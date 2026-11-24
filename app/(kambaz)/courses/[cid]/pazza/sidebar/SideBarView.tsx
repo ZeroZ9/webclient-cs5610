@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams, usePathname, useSearchParams } from "next/navigation";
 import { useAccountContext } from "../../../../account/AccountContext";
 import { isInstructor } from "../../../../store/pazzaTypes";
-import { dummyPostsFor } from "../dummyPosts";
+import { usePostsStore } from "../../../../store/postsStore";
 import { canSeePost } from "../visibility";
 import PostListItem from "./PostListItem";
 import PostGroupSection from "./PostGroupSection";
@@ -35,6 +35,7 @@ export default function SideBarView({
   newPostParams.set("new", "1");
 
   const { cid } = useParams<{ cid: string }>();
+  const allPosts = usePostsStore((state) => state.posts);
   const { currentUser, users } = useAccountContext();
   const roleOf = (userId: string) => users.find((u) => u._id === userId)?.role;
   const folder = searchParams.get("folder");
@@ -42,7 +43,8 @@ export default function SideBarView({
 
   // Private posts are hidden unless canSeePost allows them (rule lives in ../visibility.ts)
   const query = search.trim().toLowerCase();
-  const visiblePosts = dummyPostsFor(cid)
+  const visiblePosts = allPosts
+    .filter((post) => post.course === cid)
     .filter((post) => canSeePost(post, currentUser))
     .filter((post) => !folder || post.folders.includes(folder))
     .filter(

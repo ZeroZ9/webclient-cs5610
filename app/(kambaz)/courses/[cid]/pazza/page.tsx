@@ -1,12 +1,27 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useParams } from "next/navigation";
 import SideBarView from "./sidebar/SideBarView";
 import PostScreenView from "./postScreen/PostScreenView";
+import { usePostsStore } from "../../../store/postsStore";
+import { dummyPostsFor } from "./dummyPosts";
 
 // Questions and Answers Screen (Q&AS): posts sidebar on the left, post screen on the right
 export default function PazzaQA() {
+  const { cid } = useParams<{ cid: string }>();
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const setPosts = usePostsStore((state) => state.setPosts);
+
+  // Load this course's posts into the store.
+  // TEMPORARY: dummy posts, only the first time, so posts you create aren't wiped
+  // when you come back. Later this becomes: setPosts(cid, await client.findPostsForCourse(cid))
+  useEffect(() => {
+    const alreadyLoaded = usePostsStore
+      .getState()
+      .posts.some((post) => post.course === cid);
+    if (!alreadyLoaded) setPosts(cid, dummyPostsFor(cid));
+  }, [cid, setPosts]);
 
   return (
     <div id="wd-pazza-qa" className="flex min-h-[70vh] flex-col md:flex-row">

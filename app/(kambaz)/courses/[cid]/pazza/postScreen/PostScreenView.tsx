@@ -1,8 +1,9 @@
 "use client";
 
-import { useParams, useSearchParams } from "next/navigation";
+import { useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { useAccountContext } from "../../../../account/AccountContext";
-import { dummyPostsFor } from "../dummyPosts";
+import { usePostsStore } from "../../../../store/postsStore";
 import { canSeePost } from "../visibility";
 import PostView from "./PostView";
 
@@ -11,11 +12,20 @@ import PostView from "./PostView";
 //   ?new=1      -> New Post form (Step 4)
 //   neither     -> Class at a Glance (Step 8)
 export default function PostScreenView() {
-  const { cid } = useParams<{ cid: string }>();
   const searchParams = useSearchParams();
   const { currentUser } = useAccountContext();
+  const posts = usePostsStore((state) => state.posts);
+  const viewPost = usePostsStore((state) => state.viewPost);
   const postId = searchParams.get("post");
   const isNew = searchParams.get("new") === "1";
+
+  const post = postId ? posts.find((p) => p._id === postId) : undefined;
+  const canSee = !!post && canSeePost(post, currentUser);
+
+  // Opening a post counts a view (once per user); the store ignores repeat views
+  useEffect(() => {
+    if (postId && canSee && currentUser) viewPost(postId, currentUser._id);
+  }, [postId, canSee, currentUser, viewPost]);
 
   if (isNew) {
     return (
@@ -24,9 +34,8 @@ export default function PostScreenView() {
   }
 
   if (postId) {
-    const post = dummyPostsFor(cid).find((p) => p._id === postId);
     // Missing and not-allowed look the same, so private posts don't leak that they exist
-    if (!post || !canSeePost(post, currentUser)) {
+    if (!post || !canSee) {
       return (
         <Placeholder
           title="Post not found"
