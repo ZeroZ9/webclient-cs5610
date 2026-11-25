@@ -27,7 +27,8 @@ export default function FormRow({
 
   if (group) {
     return (
-      <fieldset className="flex flex-col gap-2 md:flex-row md:gap-4">
+      // m-0 p-0 border-0 min-w-0: remove the browser's default fieldset border and spacing
+      <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0 md:flex-row md:gap-4">
         <legend className="sr-only">{label}</legend>
         <span aria-hidden className={labelClass}>
           {label}*

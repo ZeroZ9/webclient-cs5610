@@ -20,9 +20,9 @@ export default function PostTypeField({
         {OPTIONS.map((option) => (
           <label
             key={option.value}
-            className={`flex cursor-pointer items-start gap-2 rounded border px-3 py-2 ${
+            className={`flex cursor-pointer items-start gap-2 rounded-full border px-3 py-2 ${
               value === option.value
-                ? "border-red-700 bg-red-50"
+                ? "border-red-700 bg-[#9fe2bf5b]"
                 : "border-neutral-300"
             }`}
           >

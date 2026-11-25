@@ -25,10 +25,10 @@ export default function FolderSelectField({
           return (
             <label
               key={folder._id}
-              className={`cursor-pointer rounded border px-2 py-0.5 text-sm ${
+              className={`cursor-pointer rounded-full border px-2 py-0.5 text-sm ${
                 checked
-                  ? "border-sky-700 bg-sky-700 text-white"
-                  : "border-sky-200 bg-sky-50 text-sky-800 hover:bg-sky-100"
+                  ? "border-sky-700  bg-[#9fe2bfce] text-black"
+                  : "border-sky-200 bg-[#9fe2bf5b] text-red hover:bg-sky-100"
               }`}
             >
               <input
