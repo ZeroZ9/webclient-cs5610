@@ -10,11 +10,13 @@ import {
 } from "next/navigation";
 import { useAccountContext } from "../../../../../account/AccountContext";
 import { usePostsStore } from "../../../../../store/postsStore";
-import { isInstructor } from "../../../../../store/pazzaTypes";
+import { isInstructor, type Post } from "../../../../../store/pazzaTypes";
 import enrollmentsJson from "../../../../../database/enrollments.json";
 import { defaultFoldersFor } from "../../viewModels/folders";
 import {
+  applyDraftToPost,
   createPostFromDraft,
+  draftFromPost,
   emptyDraft,
   validateDraft,
   type PostDraft,
@@ -27,21 +29,29 @@ import PostToField from "./PostToField";
 import FolderSelectField from "./FolderSelectField";
 import SummaryField from "./SummaryField";
 
-// New Post Screen (NPS): create a Question or Note.
+// The post form, used for both:
+//   New Post  (no post prop, URL ?new=1)        -> addPost
+//   Edit Post (post prop, URL ?post=<id>&edit=1) -> updatePost
 // Holds the draft and puts the fields together; each field is its own component.
-export default function NewPostView() {
+export default function PostFormView({ post }: { post?: Post }) {
   const { cid } = useParams<{ cid: string }>();
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
   const { currentUser, users } = useAccountContext();
   const addPost = usePostsStore((state) => state.addPost);
+  const updatePost = usePostsStore((state) => state.updatePost);
+  const isEdit = !!post;
 
-  const [draft, setDraft] = useState<PostDraft>(emptyDraft);
+  // Edit starts from the post's values, New starts empty
+  const [draft, setDraft] = useState<PostDraft>(() =>
+    post ? draftFromPost(post) : emptyDraft,
+  );
   const [errors, setErrors] = useState<PostDraftErrors>({});
-  // Change some fields of the draft, keep the rest
+  // Change some fields of the draft, keep the rest.
+  // (current) => ... always starts from the latest draft, even if an old onChange calls it.
   const update = (changes: Partial<PostDraft>) =>
-    setDraft({ ...draft, ...changes });
+    setDraft((current) => ({ ...current, ...changes }));
 
   if (!currentUser) {
     return (
@@ -51,16 +61,19 @@ export default function NewPostView() {
     );
   }
 
-  // TEMPORARY: the course roster from the local JSON, until the server provides it
+  // TEMPORARY: the course roster from the local JSON, until the server provides it.
+  // Leave out the post's author (you don't share a post with yourself).
+  const authorId = post?.author ?? currentUser._id;
   const courseUsers = users.filter(
     (user) =>
-      user._id !== currentUser._id &&
+      user._id !== authorId &&
       enrollmentsJson.some((e) => e.course === cid && e.user === user._id),
   );
 
-  // Cancel: back to Class at a Glance (no ?new), keeping the folder filter
+  // Cancel: drop ?new (back to Class at a Glance) or ?edit (back to the post),
+  // keeping the rest of the URL such as the folder filter
   const cancelParams = new URLSearchParams(searchParams.toString());
-  cancelParams.delete("new");
+  cancelParams.delete(isEdit ? "edit" : "new");
   const cancelQuery = cancelParams.toString();
   const cancelHref = cancelQuery ? `${pathname}?${cancelQuery}` : pathname;
 
@@ -69,15 +82,26 @@ export default function NewPostView() {
     setErrors(found);
     if (Object.keys(found).length > 0) return;
 
-    const post = createPostFromDraft(draft, cid, currentUser._id);
-    addPost(post);
+    if (post) {
+      updatePost(applyDraftToPost(post, draft));
+      router.push(cancelHref); // back to the post
+      return;
+    }
+    const created = createPostFromDraft(draft, cid, currentUser._id);
+    addPost(created);
     // Open the new post. Drop the folder filter so the new post is sure to be listed.
-    router.push(`${pathname}?post=${post._id}`);
+    router.push(`${pathname}?post=${created._id}`);
   };
+
+  const submitLabel = isEdit
+    ? "Save Changes"
+    : draft.type === "QUESTION"
+      ? "Post My Question"
+      : "Post My Note";
 
   return (
     <form
-      id="wd-pazza-new-post"
+      id={isEdit ? "wd-pazza-edit-post" : "wd-pazza-new-post"}
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
@@ -130,7 +154,7 @@ export default function NewPostView() {
           id="wd-pazza-post-submit"
           className="rounded bg-red-700 px-4 py-1.5 text-sm font-medium text-white"
         >
-          {draft.type === "QUESTION" ? "Post My Question" : "Post My Note"}
+          {submitLabel}
         </button>
         <Link
           href={cancelHref}

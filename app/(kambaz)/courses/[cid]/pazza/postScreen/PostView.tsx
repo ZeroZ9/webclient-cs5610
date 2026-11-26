@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   FaCaretDown,
   FaQuestion,
@@ -8,6 +10,7 @@ import {
   FaUserCircle,
 } from "react-icons/fa";
 import { useAccountContext } from "../../../../account/AccountContext";
+import { usePostsStore } from "../../../../store/postsStore";
 import { isInstructor, type Post } from "../../../../store/pazzaTypes";
 import { canEditPost } from "../viewModels/visibility";
 import { richTextClasses, sanitizeHtml } from "../viewModels/sanitize";
@@ -36,6 +39,32 @@ export default function PostView({ post }: { post: Post }) {
   const canEdit = canEditPost(post, currentUser);
   const isQuestion = post.type === "QUESTION";
   const views = post.viewedBy.length;
+  const edited = post.updatedAt > post.createdAt; // ISO strings compare in time order
+
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const deletePost = usePostsStore((state) => state.deletePost);
+
+  // The current URL with some params changed (null removes one); keeps the folder filter
+  const hrefWith = (changes: Record<string, string | null>) => {
+    const params = new URLSearchParams(searchParams.toString());
+    for (const [key, value] of Object.entries(changes)) {
+      if (value === null) params.delete(key);
+      else params.set(key, value);
+    }
+    const query = params.toString();
+    return query ? `${pathname}?${query}` : pathname;
+  };
+  const editHref = hrefWith({ edit: "1" });
+
+  const onDelete = () => {
+    setActionsOpen(false);
+    if (!window.confirm("Delete this post? This cannot be undone.")) return;
+    deletePost(post._id);
+    // Back to Class at a Glance
+    router.push(hrefWith({ post: null, edit: null }));
+  };
 
   return (
     <div id="wd-pazza-post-view" className="flex flex-col gap-4 p-4">
@@ -53,6 +82,15 @@ export default function PostView({ post }: { post: Post }) {
           )}
           <span className="font-medium text-neutral-800">{authorName}</span>
           <span>· {formatDateTime(post.createdAt)}</span>
+          {edited && (
+            <span
+              id="wd-pazza-post-edited"
+              title={`Edited ${formatDateTime(post.updatedAt)}`}
+              className="text-xs text-neutral-500 italic"
+            >
+              (edited)
+            </span>
+          )}
           <span
             id="wd-pazza-post-views"
             className="rounded bg-neutral-800 px-2 py-0.5 text-xs font-semibold text-white"
@@ -111,15 +149,13 @@ export default function PostView({ post }: { post: Post }) {
         {canEdit && (
           <div className="mt-4 flex justify-end border-t border-neutral-200 pt-3">
             <div className="relative flex items-center gap-2">
-              <button
-                type="button"
+              <Link
+                href={editHref}
                 id="wd-pazza-post-edit"
-                disabled
-                title="Editing comes in Step 4"
-                className="rounded bg-red-700 px-3 py-1 text-sm font-medium text-white disabled:opacity-60"
+                className="rounded bg-red-700 px-3 py-1 text-sm font-medium text-white no-underline"
               >
                 Edit
-              </button>
+              </Link>
               <button
                 type="button"
                 id="wd-pazza-post-actions"
@@ -131,18 +167,25 @@ export default function PostView({ post }: { post: Post }) {
               </button>
               {actionsOpen && (
                 <ul className="absolute top-full right-0 z-10 m-0 mt-1 w-32 list-none rounded border border-neutral-200 bg-white p-1 shadow-md">
-                  {["Edit", "Delete"].map((action) => (
-                    <li key={action}>
-                      <button
-                        type="button"
-                        disabled
-                        title={`${action} comes in Step 4`}
-                        className="w-full rounded px-2 py-1 text-left text-sm text-neutral-700 disabled:opacity-60"
-                      >
-                        {action}
-                      </button>
-                    </li>
-                  ))}
+                  <li>
+                    <Link
+                      href={editHref}
+                      id="wd-pazza-post-action-edit"
+                      className="block w-full rounded px-2 py-1 text-left text-sm text-neutral-700 no-underline hover:bg-neutral-100"
+                    >
+                      Edit
+                    </Link>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      id="wd-pazza-post-action-delete"
+                      onClick={onDelete}
+                      className="w-full rounded px-2 py-1 text-left text-sm text-red-700 hover:bg-red-50"
+                    >
+                      Delete
+                    </button>
+                  </li>
                 </ul>
               )}
             </div>

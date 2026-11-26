@@ -4,14 +4,15 @@ import { useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { useAccountContext } from "../../../../account/AccountContext";
 import { usePostsStore } from "../../../../store/postsStore";
-import { canSeePost } from "../viewModels/visibility";
+import { canEditPost, canSeePost } from "../viewModels/visibility";
 import PostView from "./PostView";
-import NewPostView from "./newPost/NewPostView";
+import PostFormView from "./postForm/PostFormView";
 
 // Post Screen (PS): the right side of Q&A. What it shows depends on the URL:
-//   ?post=<id>  -> that post (or "Post not found")
-//   ?new=1      -> New Post form (Step 4)
-//   neither     -> Class at a Glance (Step 8)
+//   ?new=1               -> New Post form
+//   ?post=<id>&edit=1    -> Edit Post form (author and instructors; others just see the post)
+//   ?post=<id>           -> that post (or "Post not found")
+//   neither              -> Class at a Glance (Step 8)
 export default function PostScreenView() {
   const searchParams = useSearchParams();
   const { currentUser } = useAccountContext();
@@ -19,6 +20,7 @@ export default function PostScreenView() {
   const viewPost = usePostsStore((state) => state.viewPost);
   const postId = searchParams.get("post");
   const isNew = searchParams.get("new") === "1";
+  const isEdit = searchParams.get("edit") === "1";
 
   const post = postId ? posts.find((p) => p._id === postId) : undefined;
   const canSee = !!post && canSeePost(post, currentUser);
@@ -29,7 +31,7 @@ export default function PostScreenView() {
   }, [postId, canSee, currentUser, viewPost]);
 
   if (isNew) {
-    return <NewPostView />;
+    return <PostFormView />;
   }
 
   if (postId) {
@@ -41,6 +43,10 @@ export default function PostScreenView() {
           note="This post doesn't exist, or you don't have access to it."
         />
       );
+    }
+    // key: a fresh form for each post (its draft starts from that post)
+    if (isEdit && canEditPost(post, currentUser)) {
+      return <PostFormView key={post._id} post={post} />;
     }
     // key: a fresh view (closed Actions menu) for each post
     return <PostView key={post._id} post={post} />;

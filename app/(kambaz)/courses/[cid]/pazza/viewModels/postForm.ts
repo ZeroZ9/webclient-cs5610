@@ -66,6 +66,31 @@ export function createPostFromDraft(
   };
 }
 
+// Edit Post: start the form from an existing post
+export const draftFromPost = (post: Post): PostDraft => ({
+  type: post.type,
+  visibility: post.visibility,
+  visibleTo: post.visibleTo,
+  folders: post.folders,
+  summary: post.summary,
+  details: post.details,
+});
+
+// Edit Post: the post with the draft's changes.
+// Keeps _id, course, author, createdAt and viewedBy; updatedAt becomes now.
+export function applyDraftToPost(post: Post, draft: PostDraft): Post {
+  return {
+    ...post,
+    type: draft.type,
+    summary: draft.summary.trim(),
+    details: draft.details,
+    folders: draft.folders,
+    visibility: draft.visibility,
+    visibleTo: draft.visibility === "INDIVIDUAL" ? draft.visibleTo : [],
+    updatedAt: new Date().toISOString(),
+  };
+}
+
 // Add the value if missing, remove it if present (for checkbox lists)
 export const toggleValue = (list: string[], value: string) =>
   list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
