@@ -12,15 +12,30 @@ export default function Signup() {
   const { setCurrentUser } = useAccountContext();
   const router = useRouter();
 
+  const [error, setError] = useState("");
+
   const signup = async () => {
-  const current = await client.signup({ username, password });
-  setCurrentUser(current);
-  router.push("/account/profile");
-};
+    setError("");
+    try {
+      const current = await client.signup({ username, password });
+      setCurrentUser(current);
+      router.push("/account/profile");
+    } catch (e: any) {
+      // 400 = username taken: show the server's message
+      if (e.response?.status === 400) {
+        setError(e.response.data.message);
+      }
+    }
+  };
 
   return (
     <div id="wd-signup-screen">
       <h3>Sign up</h3>
+      {error && (
+        <div id="wd-signup-error" className="mb-2 rounded bg-red-100 p-2 text-red-700">
+          {error}
+        </div>
+      )}
       <input
         id="wd-username"
         placeholder="username"
