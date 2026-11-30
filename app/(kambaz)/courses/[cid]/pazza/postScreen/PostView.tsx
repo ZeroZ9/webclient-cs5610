@@ -11,9 +11,12 @@ import {
 } from "react-icons/fa";
 import { useAccountContext } from "../../../../account/AccountContext";
 import { usePostsStore } from "../../../../store/postsStore";
+import { useAnswersStore } from "../../../../store/answersStore";
 import { isInstructor, type Post } from "../../../../store/pazzaTypes";
 import { canEditPost } from "../viewModels/visibility";
 import { richTextClasses, sanitizeHtml } from "../viewModels/sanitize";
+import SectionView from "./SectionView";
+import AnswerSectionView from "./answers/AnswerSectionView";
 
 // "Nov 22, 2026, 3:04 PM"
 const formatDateTime = (iso: string) =>
@@ -45,6 +48,9 @@ export default function PostView({ post }: { post: Post }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const deletePost = usePostsStore((state) => state.deletePost);
+  const deleteAnswersForPost = useAnswersStore(
+    (state) => state.deleteAnswersForPost,
+  );
 
   // The current URL with some params changed (null removes one); keeps the folder filter
   const hrefWith = (changes: Record<string, string | null>) => {
@@ -62,6 +68,7 @@ export default function PostView({ post }: { post: Post }) {
     setActionsOpen(false);
     if (!window.confirm("Delete this post? This cannot be undone.")) return;
     deletePost(post._id);
+    deleteAnswersForPost(post._id);
     // Back to Class at a Glance
     router.push(hrefWith({ post: null, edit: null }));
   };
@@ -193,47 +200,28 @@ export default function PostView({ post }: { post: Post }) {
         )}
       </article>
 
-      {/* Answers: questions only (Step 6) */}
+      {/* answers, questions only; key resets the form when switching posts */}
       {isQuestion && (
         <>
-          <Section id="wd-pazza-student-answers" title="Students' Answers">
-            No student answers yet.
-          </Section>
-          <Section
-            id="wd-pazza-instructor-answers"
-            title="Instructors' Answers"
-          >
-            No instructor answers yet.
-          </Section>
+          <AnswerSectionView
+            key={`${post._id}-STUDENT`}
+            post={post}
+            role="STUDENT"
+          />
+          <AnswerSectionView
+            key={`${post._id}-INSTRUCTOR`}
+            post={post}
+            role="INSTRUCTOR"
+          />
         </>
       )}
 
       {/* Followup discussions: every post (Step 7) */}
-      <Section id="wd-pazza-followups" title="Followup discussions">
-        No followup discussions yet.
-      </Section>
+      <SectionView id="wd-pazza-followups" title="Followup discussions">
+        <p className="m-0 text-sm text-neutral-500">
+          No followup discussions yet.
+        </p>
+      </SectionView>
     </div>
-  );
-}
-
-function Section({
-  id,
-  title,
-  children,
-}: {
-  id: string;
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section
-      id={id}
-      className="rounded-2xl border border-neutral-300 bg-white shadow-sm"
-    >
-      <h2 className="m-0 border-b border-neutral-200 px-4 py-2 text-sm font-semibold text-neutral-700">
-        {title}
-      </h2>
-      <p className="m-0 px-4 py-3 text-sm text-neutral-500">{children}</p>
-    </section>
   );
 }

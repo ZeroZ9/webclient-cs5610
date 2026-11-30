@@ -19,9 +19,11 @@ export default function RichTextEditor({
   id,
   value,
   onChange,
+  label = "Details",
   invalid = false,
 }: {
   id: string;
+  label?: string;
   value: string;
   onChange: (html: string) => void;
   invalid?: boolean;
@@ -34,7 +36,7 @@ export default function RichTextEditor({
     editorProps: {
       attributes: {
         id,
-        "aria-label": "Details",
+        "aria-label": label,
         class: `min-h-40 px-3 py-2 focus:outline-none ${richTextClasses}`,
       },
     },
