@@ -6,8 +6,10 @@ import SideBarView from "./sidebar/SideBarView";
 import PostScreenView from "./postScreen/PostScreenView";
 import { usePostsStore } from "../../../store/postsStore";
 import { useAnswersStore } from "../../../store/answersStore";
+import { useFollowupsStore } from "../../../store/followupsStore";
 import { dummyPostsFor } from "./viewModels/dummyPosts";
 import { dummyAnswersFor } from "./viewModels/dummyAnswers";
+import { dummyFollowupsFor } from "./viewModels/dummyFollowups";
 
 // Questions and Answers Screen (Q&AS): posts sidebar on the left, post screen on the right
 export default function PazzaQA() {
@@ -15,6 +17,7 @@ export default function PazzaQA() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const setPosts = usePostsStore((state) => state.setPosts);
   const setAnswers = useAnswersStore((state) => state.setAnswers);
+  const setFollowups = useFollowupsStore((state) => state.setFollowups);
 
   // Load this course's posts into the store.
   // TEMPORARY: dummy posts, only the first time, so posts you create aren't wiped
@@ -26,12 +29,11 @@ export default function PazzaQA() {
     if (alreadyLoaded) return;
     const posts = dummyPostsFor(cid);
     setPosts(cid, posts);
-    // dummy answers load with the posts
-    setAnswers(
-      posts.map((p) => p._id),
-      dummyAnswersFor(cid),
-    );
-  }, [cid, setPosts, setAnswers]);
+    // dummy answers and followups load with the posts
+    const postIds = posts.map((p) => p._id);
+    setAnswers(postIds, dummyAnswersFor(cid));
+    setFollowups(postIds, dummyFollowupsFor(cid));
+  }, [cid, setPosts, setAnswers, setFollowups]);
 
   return (
     <div id="wd-pazza-qa" className="flex min-h-[70vh] flex-col md:flex-row">

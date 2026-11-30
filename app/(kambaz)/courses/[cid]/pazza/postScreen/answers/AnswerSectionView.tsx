@@ -12,7 +12,7 @@ import {
   findAnswer,
 } from "../../viewModels/answers";
 import SectionView from "../SectionView";
-import AnswerFormView from "./AnswerFormView";
+import ContentFormView from "../ContentFormView";
 import AnswerView from "./AnswerView";
 
 const TEXT = {
@@ -61,8 +61,9 @@ export default function AnswerSectionView({
   const body = () => {
     if (editing) {
       return (
-        <AnswerFormView
+        <ContentFormView
           id={`${id}-form`}
+          label="Answer"
           initial={answer?.content}
           submitLabel={answer ? "Save Changes" : "Submit"}
           onSubmit={submit}
@@ -87,9 +88,9 @@ export default function AnswerSectionView({
           type="button"
           id={`${id}-start`}
           onClick={() => setEditing(true)}
-          className="w-full rounded border border-dashed border-neutral-300 px-3 py-2 text-left text-sm text-neutral-500 hover:bg-neutral-50"
+          className="w-full rounded border border-dashed border-neutral-300 bg-white px-3 py-2 text-left text-sm text-neutral-500 hover:bg-neutral-50"
         >
-         answer
+          answer
         </button>
       );
     }

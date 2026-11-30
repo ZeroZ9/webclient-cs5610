@@ -2,16 +2,8 @@
 
 import { useAccountContext } from "../../../../../account/AccountContext";
 import type { Answer } from "../../../../../store/pazzaTypes";
+import { formatDateTime } from "../../viewModels/dates";
 import { richTextClasses, sanitizeHtml } from "../../viewModels/sanitize";
-
-const formatDateTime = (iso: string) =>
-  new Date(iso).toLocaleString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
 
 // the shared answer, plus edit/delete for whoever can change it
 export default function AnswerView({
@@ -52,7 +44,7 @@ export default function AnswerView({
               type="button"
               id={`${id}-edit`}
               onClick={onEdit}
-              className="rounded bg-red-700 px-3 py-1 text-sm font-medium text-white"
+              className="rounded border-0 bg-red-700 px-3 py-1 text-sm font-medium text-white"
             >
               Edit
             </button>
@@ -60,7 +52,7 @@ export default function AnswerView({
               type="button"
               id={`${id}-delete`}
               onClick={onDelete}
-              className="rounded border border-neutral-300 px-3 py-1 text-sm text-neutral-700 hover:bg-neutral-100"
+              className="rounded border border-neutral-300 bg-white px-3 py-1 text-sm text-neutral-700 hover:bg-neutral-100"
             >
               Delete
             </button>

@@ -1,17 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import RichTextEditor from "../RichTextEditor";
+import RichTextEditor from "./RichTextEditor";
 
-// editor + submit/cancel, used to start and to edit an answer
-export default function AnswerFormView({
+// editor + submit/cancel, shared by answers, followups and replies
+export default function ContentFormView({
   id,
+  label,
   initial = "",
   submitLabel,
   onSubmit,
   onCancel,
 }: {
   id: string;
+  label: string;
   initial?: string;
   submitLabel: string;
   onSubmit: (content: string) => void;
@@ -22,7 +24,7 @@ export default function AnswerFormView({
 
   const submit = () => {
     if (!content) {
-      setError("Answer can't be empty");
+      setError(`${label} can't be empty`);
       return;
     }
     onSubmit(content);
@@ -32,7 +34,7 @@ export default function AnswerFormView({
     <div id={id} className="flex flex-col gap-2">
       <RichTextEditor
         id={`${id}-input`}
-        label="Answer"
+        label={label}
         value={content}
         onChange={(html) => {
           setContent(html);
@@ -46,7 +48,7 @@ export default function AnswerFormView({
           type="button"
           id={`${id}-submit`}
           onClick={submit}
-          className="rounded bg-red-700 px-4 py-1.5 text-sm font-medium text-white"
+          className="rounded border-0 bg-red-700 px-4 py-1.5 text-sm font-medium text-white"
         >
           {submitLabel}
         </button>

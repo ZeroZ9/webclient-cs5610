@@ -12,21 +12,13 @@ import {
 import { useAccountContext } from "../../../../account/AccountContext";
 import { usePostsStore } from "../../../../store/postsStore";
 import { useAnswersStore } from "../../../../store/answersStore";
+import { useFollowupsStore } from "../../../../store/followupsStore";
 import { isInstructor, type Post } from "../../../../store/pazzaTypes";
 import { canEditPost } from "../viewModels/visibility";
 import { richTextClasses, sanitizeHtml } from "../viewModels/sanitize";
-import SectionView from "./SectionView";
+import { formatDateTime } from "../viewModels/dates";
 import AnswerSectionView from "./answers/AnswerSectionView";
-
-// "Nov 22, 2026, 3:04 PM"
-const formatDateTime = (iso: string) =>
-  new Date(iso).toLocaleString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
+import FollowupSectionView from "./followups/FollowupSectionView";
 
 // One post on the right side: header, summary, details, folders, author, edit/actions,
 // then sections for answers (questions only) and followup discussions
@@ -51,6 +43,9 @@ export default function PostView({ post }: { post: Post }) {
   const deleteAnswersForPost = useAnswersStore(
     (state) => state.deleteAnswersForPost,
   );
+  const deleteFollowupsForPost = useFollowupsStore(
+    (state) => state.deleteFollowupsForPost,
+  );
 
   // The current URL with some params changed (null removes one); keeps the folder filter
   const hrefWith = (changes: Record<string, string | null>) => {
@@ -69,6 +64,7 @@ export default function PostView({ post }: { post: Post }) {
     if (!window.confirm("Delete this post? This cannot be undone.")) return;
     deletePost(post._id);
     deleteAnswersForPost(post._id);
+    deleteFollowupsForPost(post._id);
     // Back to Class at a Glance
     router.push(hrefWith({ post: null, edit: null }));
   };
@@ -216,12 +212,8 @@ export default function PostView({ post }: { post: Post }) {
         </>
       )}
 
-      {/* Followup discussions: every post (Step 7) */}
-      <SectionView id="wd-pazza-followups" title="Followup discussions">
-        <p className="m-0 text-sm text-neutral-500">
-          No followup discussions yet.
-        </p>
-      </SectionView>
+      {/* followups, every post; key resets the open forms when switching posts */}
+      <FollowupSectionView key={post._id} post={post} />
     </div>
   );
 }
