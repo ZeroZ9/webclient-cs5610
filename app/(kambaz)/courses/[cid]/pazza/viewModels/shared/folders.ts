@@ -1,4 +1,4 @@
-import type { Folder } from "../../../../store/pazzaTypes";
+import type { Folder } from "../../../../../store/pazzaTypes";
 
 // TEMPORARY: the default folders, until each course's folders come from the server.
 // Shared by the folder bar and the New Post form so they always match.

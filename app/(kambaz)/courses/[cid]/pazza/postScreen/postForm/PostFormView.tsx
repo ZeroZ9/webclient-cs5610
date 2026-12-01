@@ -12,7 +12,7 @@ import { useAccountContext } from "../../../../../account/AccountContext";
 import { usePostsStore } from "../../../../../store/postsStore";
 import { isInstructor, type Post } from "../../../../../store/pazzaTypes";
 import enrollmentsJson from "../../../../../database/enrollments.json";
-import { defaultFoldersFor } from "../../viewModels/folders";
+import { defaultFoldersFor } from "../../viewModels/shared/folders";
 import {
   applyDraftToPost,
   createPostFromDraft,
@@ -21,7 +21,7 @@ import {
   validateDraft,
   type PostDraft,
   type PostDraftErrors,
-} from "../../viewModels/postForm";
+} from "../../viewModels/postForm/postForm";
 import RichTextEditor from "../RichTextEditor";
 import FormRow from "./FormRow";
 import PostTypeField from "./PostTypeField";

@@ -4,7 +4,7 @@ import {
   isInstructor,
   type PostVisibility,
 } from "../../../../../store/pazzaTypes";
-import { toggleValue } from "../../viewModels/postForm";
+import { toggleValue } from "../../viewModels/postForm/postForm";
 import FormRow from "./FormRow";
 
 // Post To (PT): Entire Class, or Individual with a list of who can see the post

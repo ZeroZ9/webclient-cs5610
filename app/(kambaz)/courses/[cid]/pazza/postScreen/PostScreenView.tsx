@@ -4,15 +4,16 @@ import { useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { useAccountContext } from "../../../../account/AccountContext";
 import { usePostsStore } from "../../../../store/postsStore";
-import { canEditPost, canSeePost } from "../viewModels/visibility";
+import { canEditPost, canSeePost } from "../viewModels/shared/visibility";
 import PostView from "./PostView";
 import PostFormView from "./postForm/PostFormView";
+import ClassAtAGlanceView from "./glance/ClassAtAGlanceView";
 
 // Post Screen (PS): the right side of Q&A. What it shows depends on the URL:
 //   ?new=1               -> New Post form
 //   ?post=<id>&edit=1    -> Edit Post form (author and instructors; others just see the post)
 //   ?post=<id>           -> that post (or "Post not found")
-//   neither              -> Class at a Glance (Step 8)
+//   neither              -> Class at a Glance
 export default function PostScreenView() {
   const searchParams = useSearchParams();
   const { currentUser } = useAccountContext();
@@ -52,12 +53,7 @@ export default function PostScreenView() {
     return <PostView key={post._id} post={post} />;
   }
 
-  return (
-    <Placeholder
-      title="Class at a Glance"
-      note="Class statistics come in Step 8. Select a post on the left to view it."
-    />
-  );
+  return <ClassAtAGlanceView />;
 }
 
 function Placeholder({ title, note }: { title: string; note: string }) {

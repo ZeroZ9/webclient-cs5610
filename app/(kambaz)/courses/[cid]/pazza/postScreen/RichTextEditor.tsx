@@ -11,7 +11,7 @@ import {
   FaQuoteRight,
   FaStrikethrough,
 } from "react-icons/fa";
-import { richTextClasses } from "../viewModels/sanitize";
+import { richTextClasses } from "../viewModels/shared/sanitize";
 
 // Rich Text Editor (RTE) built on TipTap. Reused later for answers.
 // value/onChange work like a normal input, but the value is HTML.

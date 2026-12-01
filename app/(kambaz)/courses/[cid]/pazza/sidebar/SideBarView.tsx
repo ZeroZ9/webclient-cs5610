@@ -6,10 +6,10 @@ import { useParams, usePathname, useSearchParams } from "next/navigation";
 import { useAccountContext } from "../../../../account/AccountContext";
 import { isInstructor } from "../../../../store/pazzaTypes";
 import { usePostsStore } from "../../../../store/postsStore";
-import { canSeePost } from "../viewModels/visibility";
+import { canSeePost } from "../viewModels/shared/visibility";
 import PostListItem from "./PostListItem";
 import PostGroupSection from "./PostGroupSection";
-import { groupPosts } from "../viewModels/groupPosts";
+import { groupPosts } from "../viewModels/sidebar/groupPosts";
 import {
   FaCaretLeft,
   FaCaretRight,
@@ -57,11 +57,15 @@ export default function SideBarView({
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   // Clicking a post opens it on the right (?post=<id>), keeping the selected folder
+  // clicking the open post again closes it, back to class at a glance
   const postHref = (postId: string) => {
     const params = new URLSearchParams(searchParams.toString());
     params.delete("new");
-    params.set("post", postId);
-    return `${pathname}?${params.toString()}`;
+    params.delete("edit");
+    if (postId === selectedPostId) params.delete("post");
+    else params.set("post", postId);
+    const query = params.toString();
+    return query ? `${pathname}?${query}` : pathname;
   };
 
   // Hidden: only a thin strip with the ▶ button, so the sidebar can be shown again

@@ -14,9 +14,9 @@ import { usePostsStore } from "../../../../store/postsStore";
 import { useAnswersStore } from "../../../../store/answersStore";
 import { useFollowupsStore } from "../../../../store/followupsStore";
 import { isInstructor, type Post } from "../../../../store/pazzaTypes";
-import { canEditPost } from "../viewModels/visibility";
-import { richTextClasses, sanitizeHtml } from "../viewModels/sanitize";
-import { formatDateTime } from "../viewModels/dates";
+import { canEditPost } from "../viewModels/shared/visibility";
+import { richTextClasses, sanitizeHtml } from "../viewModels/shared/sanitize";
+import { formatDateTime } from "../viewModels/shared/dates";
 import AnswerSectionView from "./answers/AnswerSectionView";
 import FollowupSectionView from "./followups/FollowupSectionView";
 

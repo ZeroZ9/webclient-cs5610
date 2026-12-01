@@ -5,9 +5,9 @@ import { FaUserCircle } from "react-icons/fa";
 import { useAccountContext } from "../../../../../account/AccountContext";
 import { useFollowupsStore } from "../../../../../store/followupsStore";
 import { isInstructor, type Followup } from "../../../../../store/pazzaTypes";
-import { formatDateTime } from "../../viewModels/dates";
-import { applyFollowupEdit, canEditFollowup } from "../../viewModels/followups";
-import { richTextClasses, sanitizeHtml } from "../../viewModels/sanitize";
+import { formatDateTime } from "../../viewModels/shared/dates";
+import { applyFollowupEdit, canEditFollowup } from "../../viewModels/followups/followups";
+import { richTextClasses, sanitizeHtml } from "../../viewModels/shared/sanitize";
 import ContentFormView from "../ContentFormView";
 
 // one discussion or reply: author line, content, edit/delete

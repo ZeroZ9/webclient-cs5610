@@ -2,7 +2,7 @@ import {
   isInstructor,
   type Followup,
   type Post,
-} from "../../../../store/pazzaTypes";
+} from "../../../../../store/pazzaTypes";
 
 type Viewer = { _id: string; role: string } | null;
 

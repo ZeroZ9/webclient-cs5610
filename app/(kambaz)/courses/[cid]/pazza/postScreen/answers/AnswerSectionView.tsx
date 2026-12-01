@@ -10,7 +10,7 @@ import {
   canStartAnswer,
   createAnswer,
   findAnswer,
-} from "../../viewModels/answers";
+} from "../../viewModels/answers/answers";
 import SectionView from "../SectionView";
 import ContentFormView from "../ContentFormView";
 import AnswerView from "./AnswerView";

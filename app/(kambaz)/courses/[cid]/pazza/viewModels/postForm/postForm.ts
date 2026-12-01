@@ -2,8 +2,8 @@ import type {
   Post,
   PostType,
   PostVisibility,
-} from "../../../../store/pazzaTypes";
-import { htmlToText } from "./sanitize";
+} from "../../../../../store/pazzaTypes";
+import { htmlToText } from "../shared/sanitize";
 
 export const SUMMARY_MAX = 100;
 

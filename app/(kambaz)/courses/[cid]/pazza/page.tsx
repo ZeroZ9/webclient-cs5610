@@ -7,9 +7,9 @@ import PostScreenView from "./postScreen/PostScreenView";
 import { usePostsStore } from "../../../store/postsStore";
 import { useAnswersStore } from "../../../store/answersStore";
 import { useFollowupsStore } from "../../../store/followupsStore";
-import { dummyPostsFor } from "./viewModels/dummyPosts";
-import { dummyAnswersFor } from "./viewModels/dummyAnswers";
-import { dummyFollowupsFor } from "./viewModels/dummyFollowups";
+import { dummyPostsFor } from "./viewModels/shared/dummyPosts";
+import { dummyAnswersFor } from "./viewModels/answers/dummyAnswers";
+import { dummyFollowupsFor } from "./viewModels/followups/dummyFollowups";
 
 // Questions and Answers Screen (Q&AS): posts sidebar on the left, post screen on the right
 export default function PazzaQA() {

@@ -1,5 +1,5 @@
 // temporary dummy answers for the dummy questions, replaced by the server later
-import type { Answer } from "../../../../store/pazzaTypes";
+import type { Answer } from "../../../../../store/pazzaTypes";
 
 const hoursAgo = (hours: number) =>
   new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();

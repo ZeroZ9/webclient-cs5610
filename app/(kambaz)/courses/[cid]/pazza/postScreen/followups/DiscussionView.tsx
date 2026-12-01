@@ -10,7 +10,7 @@ import {
   createFollowup,
   repliesFor,
   toggleResolved,
-} from "../../viewModels/followups";
+} from "../../viewModels/followups/followups";
 import ContentFormView from "../ContentFormView";
 import FollowupItemView from "./FollowupItemView";
 

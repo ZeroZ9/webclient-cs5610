@@ -1,4 +1,4 @@
-import type { Post } from "../../../../store/pazzaTypes";
+import type { Post } from "../../../../../store/pazzaTypes";
 
 export type PostGroup = {
   key: string; // stable id for React and for remembering collapsed groups

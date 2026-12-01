@@ -5,7 +5,7 @@ import { useShallow } from "zustand/react/shallow";
 import { useAccountContext } from "../../../../../account/AccountContext";
 import { useFollowupsStore } from "../../../../../store/followupsStore";
 import type { Post } from "../../../../../store/pazzaTypes";
-import { createFollowup, discussionsFor } from "../../viewModels/followups";
+import { createFollowup, discussionsFor } from "../../viewModels/followups/followups";
 import SectionView from "../SectionView";
 import ContentFormView from "../ContentFormView";
 import DiscussionView from "./DiscussionView";

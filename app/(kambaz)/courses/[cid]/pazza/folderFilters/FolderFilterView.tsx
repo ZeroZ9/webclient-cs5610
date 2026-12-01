@@ -7,7 +7,7 @@ import {
   useSearchParams,
 } from "next/navigation";
 import { FaFolder } from "react-icons/fa";
-import { defaultFoldersFor } from "../viewModels/folders";
+import { defaultFoldersFor } from "../viewModels/shared/folders";
 
 // Folder Filters (FF): pick one folder to filter the list of posts.
 // The selection lives in the URL (?folder=<id>) so it survives a refresh.

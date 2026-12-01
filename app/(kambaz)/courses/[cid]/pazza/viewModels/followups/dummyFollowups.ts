@@ -1,5 +1,5 @@
 // temporary dummy followups for the dummy posts, replaced by the server later
-import type { Followup } from "../../../../store/pazzaTypes";
+import type { Followup } from "../../../../../store/pazzaTypes";
 
 const hoursAgo = (hours: number) =>
   new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();

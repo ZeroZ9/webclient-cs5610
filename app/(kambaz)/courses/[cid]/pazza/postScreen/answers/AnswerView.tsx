@@ -2,8 +2,8 @@
 
 import { useAccountContext } from "../../../../../account/AccountContext";
 import type { Answer } from "../../../../../store/pazzaTypes";
-import { formatDateTime } from "../../viewModels/dates";
-import { richTextClasses, sanitizeHtml } from "../../viewModels/sanitize";
+import { formatDateTime } from "../../viewModels/shared/dates";
+import { richTextClasses, sanitizeHtml } from "../../viewModels/shared/sanitize";
 
 // the shared answer, plus edit/delete for whoever can change it
 export default function AnswerView({

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Folder } from "../../../../../store/pazzaTypes";
-import { toggleValue } from "../../viewModels/postForm";
+import { toggleValue } from "../../viewModels/postForm/postForm";
 import FormRow from "./FormRow";
 
 // Select Folders (SF): pick one or more folders; instructors also get a link to Manage Folders

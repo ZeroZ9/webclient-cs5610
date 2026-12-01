@@ -1,4 +1,4 @@
-import { SUMMARY_MAX } from "../../viewModels/postForm";
+import { SUMMARY_MAX } from "../../viewModels/postForm/postForm";
 import FormRow from "./FormRow";
 
 const INPUT_ID = "wd-pazza-post-summary-input";
