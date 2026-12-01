@@ -13,6 +13,7 @@ import { useAccountContext } from "../../../../account/AccountContext";
 import { usePostsStore } from "../../../../store/postsStore";
 import { useAnswersStore } from "../../../../store/answersStore";
 import { useFollowupsStore } from "../../../../store/followupsStore";
+import { useFoldersStore } from "../../../../store/foldersStore";
 import { isInstructor, type Post } from "../../../../store/pazzaTypes";
 import { canEditPost } from "../viewModels/shared/visibility";
 import { richTextClasses, sanitizeHtml } from "../viewModels/shared/sanitize";
@@ -46,6 +47,8 @@ export default function PostView({ post }: { post: Post }) {
   const deleteFollowupsForPost = useFollowupsStore(
     (state) => state.deleteFollowupsForPost,
   );
+  const folders = useFoldersStore((state) => state.folders);
+  const folderNames = Object.fromEntries(folders.map((f) => [f._id, f.name]));
 
   // The current URL with some params changed (null removes one); keeps the folder filter
   const hrefWith = (changes: Record<string, string | null>) => {
@@ -137,13 +140,13 @@ export default function PostView({ post }: { post: Post }) {
 
         {/* Folders */}
         <div id="wd-pazza-post-folders" className="mt-3 flex flex-wrap gap-1.5">
-          {post.folders.map((folder) => (
-            // Folder ids are names for now; Step 2 maps real ids to folder names
+          {/* post keeps folder ids, show the current name so renames show up */}
+          {post.folders.map((folderId) => (
             <span
-              key={folder}
+              key={folderId}
               className="rounded bg-[#9fe2bf5b] px-2 py-0.5 text-xs font-medium text-sky-800"
             >
-              {folder}
+              {folderNames[folderId] ?? folderId}
             </span>
           ))}
         </div>

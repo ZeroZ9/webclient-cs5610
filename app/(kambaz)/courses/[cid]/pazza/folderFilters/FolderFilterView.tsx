@@ -7,7 +7,8 @@ import {
   useSearchParams,
 } from "next/navigation";
 import { FaFolder } from "react-icons/fa";
-import { defaultFoldersFor } from "../viewModels/shared/folders";
+import { useShallow } from "zustand/react/shallow";
+import { useFoldersStore } from "../../../../store/foldersStore";
 
 // Folder Filters (FF): pick one folder to filter the list of posts.
 // The selection lives in the URL (?folder=<id>) so it survives a refresh.
@@ -18,8 +19,10 @@ export default function FolderFilterView() {
   const searchParams = useSearchParams();
   const selected = searchParams.get("folder");
 
-  // TEMPORARY default folders (shared with the New Post form) until they come from the server
-  const folders = defaultFoldersFor(cid);
+  // this course's folders, kept up to date by manage folders
+  const folders = useFoldersStore(
+    useShallow((state) => state.folders.filter((f) => f.course === cid)),
+  );
 
   // Click a folder to select it; click it again to clear the filter
   const selectFolder = (folderId: string) => {

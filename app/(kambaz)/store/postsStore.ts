@@ -14,6 +14,8 @@ type PostsStore = {
   deletePost: (postId: string) => void;
   // Count a view: adds the user to viewedBy once
   viewPost: (postId: string, userId: string) => void;
+  // deleted folders get taken off every post
+  removeFoldersFromPosts: (folderIds: string[]) => void;
 };
 
 export const usePostsStore = create<PostsStore>((set) => ({
@@ -34,6 +36,14 @@ export const usePostsStore = create<PostsStore>((set) => ({
       posts: state.posts.map((p) =>
         p._id === postId && !p.viewedBy.includes(userId)
           ? { ...p, viewedBy: [...p.viewedBy, userId] }
+          : p,
+      ),
+    })),
+  removeFoldersFromPosts: (folderIds) =>
+    set((state) => ({
+      posts: state.posts.map((p) =>
+        p.folders.some((id) => folderIds.includes(id))
+          ? { ...p, folders: p.folders.filter((id) => !folderIds.includes(id)) }
           : p,
       ),
     })),

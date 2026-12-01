@@ -1,9 +1,10 @@
 "use client";
 
-import { Suspense, type ReactNode } from "react";
+import { Suspense, useEffect, type ReactNode } from "react";
 import { useParams, usePathname } from "next/navigation";
 import NavigationView from "./navbar/NavigationView";
 import FolderFilterView from "./folderFilters/FolderFilterView";
+import { loadDummyData } from "./viewModels/shared/loadDummyData";
 
 export default function PazzaLayout({
   children,
@@ -12,6 +13,11 @@ export default function PazzaLayout({
   const pathname = usePathname() ?? "";
   // The folder bar is only part of the Q&A screen, not Manage Class
   const onManage = pathname.startsWith(`/courses/${cid}/pazza/manage`);
+
+  // q&a and manage both need folders and posts, so load them here
+  useEffect(() => {
+    loadDummyData(cid);
+  }, [cid]);
 
   return (
     <div id="wd-pazza" className="border border-neutral-300 rounded-t-lg">

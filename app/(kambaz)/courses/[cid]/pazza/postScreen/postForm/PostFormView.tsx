@@ -12,7 +12,8 @@ import { useAccountContext } from "../../../../../account/AccountContext";
 import { usePostsStore } from "../../../../../store/postsStore";
 import { isInstructor, type Post } from "../../../../../store/pazzaTypes";
 import enrollmentsJson from "../../../../../database/enrollments.json";
-import { defaultFoldersFor } from "../../viewModels/shared/folders";
+import { useShallow } from "zustand/react/shallow";
+import { useFoldersStore } from "../../../../../store/foldersStore";
 import {
   applyDraftToPost,
   createPostFromDraft,
@@ -41,6 +42,9 @@ export default function PostFormView({ post }: { post?: Post }) {
   const { currentUser, users } = useAccountContext();
   const addPost = usePostsStore((state) => state.addPost);
   const updatePost = usePostsStore((state) => state.updatePost);
+  const folders = useFoldersStore(
+    useShallow((state) => state.folders.filter((f) => f.course === cid)),
+  );
   const isEdit = !!post;
 
   // Edit starts from the post's values, New starts empty
@@ -121,7 +125,7 @@ export default function PostFormView({ post }: { post?: Post }) {
       />
 
       <FolderSelectField
-        folders={defaultFoldersFor(cid)}
+        folders={folders}
         selected={draft.folders}
         manageHref={
           isInstructor(currentUser.role)
