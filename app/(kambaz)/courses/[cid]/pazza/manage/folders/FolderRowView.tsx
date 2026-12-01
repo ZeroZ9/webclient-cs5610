@@ -18,7 +18,7 @@ export default function FolderRowView({
   postCount: number;
   checked: boolean;
   onCheck: () => void;
-  onRename: (name: string) => void;
+  onRename: (name: string) => Promise<boolean>;
 }) {
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(folder.name);
@@ -32,12 +32,12 @@ export default function FolderRowView({
     setEditing(false);
   };
 
-  const save = () => {
+  // stays in edit mode if the server says no
+  const save = async () => {
     const found = validateFolderName(name, folders, folder._id);
     setError(found);
     if (found) return;
-    onRename(name);
-    setEditing(false);
+    if (await onRename(name)) setEditing(false);
   };
 
   return (

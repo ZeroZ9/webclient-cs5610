@@ -5,11 +5,9 @@ import { useParams } from "next/navigation";
 import { useShallow } from "zustand/react/shallow";
 import { useFoldersStore } from "../../../../../store/foldersStore";
 import { usePostsStore } from "../../../../../store/postsStore";
-import {
-  createFolder,
-  postCountsByFolder,
-  renameFolder,
-} from "../../viewModels/manage/manageFolders";
+import { postCountsByFolder } from "../../viewModels/manage/manageFolders";
+import { tryOrAlert } from "../../viewModels/shared/errors";
+import * as client from "../../client";
 import AddFolderView from "./AddFolderView";
 import FolderRowView from "./FolderRowView";
 
@@ -40,11 +38,13 @@ export default function ManageFoldersView() {
         : [...current, folderId],
     );
 
-  const deleteSelected = () => {
+  const deleteSelected = async () => {
     const n = selected.length;
     const what = n === 1 ? "this folder" : `these ${n} folders`;
     if (!window.confirm(`Delete ${what}? Posts stay, just not in ${what}.`))
       return;
+    const ok = await tryOrAlert(() => client.deleteFolders(cid, selected));
+    if (!ok) return;
     deleteFolders(selected);
     removeFoldersFromPosts(selected);
     setSelected([]);
@@ -55,7 +55,11 @@ export default function ManageFoldersView() {
       <section className="rounded-2xl border border-neutral-300 bg-white p-4">
         <AddFolderView
           folders={folders}
-          onAdd={(name) => addFolder(createFolder(cid, name))}
+          onAdd={(name) =>
+            tryOrAlert(async () =>
+              addFolder(await client.createFolder(cid, name)),
+            )
+          }
         />
       </section>
 
@@ -88,7 +92,11 @@ export default function ManageFoldersView() {
                 postCount={counts[folder._id] ?? 0}
                 checked={selected.includes(folder._id)}
                 onCheck={() => toggle(folder._id)}
-                onRename={(name) => updateFolder(renameFolder(folder, name))}
+                onRename={(name) =>
+                  tryOrAlert(async () =>
+                    updateFolder(await client.renameFolder(folder._id, name)),
+                  )
+                }
               />
             ))}
           </ul>

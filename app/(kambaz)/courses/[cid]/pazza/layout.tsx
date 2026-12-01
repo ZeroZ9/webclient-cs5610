@@ -1,10 +1,12 @@
 "use client";
 
-import { Suspense, useEffect, type ReactNode } from "react";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { useParams, usePathname } from "next/navigation";
 import NavigationView from "./navbar/NavigationView";
 import FolderFilterView from "./folderFilters/FolderFilterView";
-import { loadDummyData } from "./viewModels/shared/loadDummyData";
+import { useAccountContext } from "../../../account/AccountContext";
+import { loadPazzaData } from "./viewModels/shared/loadPazzaData";
+import { errorMessage } from "./viewModels/shared/errors";
 
 export default function PazzaLayout({
   children,
@@ -14,10 +16,18 @@ export default function PazzaLayout({
   // The folder bar is only part of the Q&A screen, not Manage Class
   const onManage = pathname.startsWith(`/courses/${cid}/pazza/manage`);
 
-  // q&a and manage both need folders and posts, so load them here
+  const { currentUser } = useAccountContext();
+  const userId = currentUser?._id;
+  const [loadError, setLoadError] = useState("");
+
+  // q&a and manage both need the data, so load it here.
+  // again when the user changes, since private posts depend on who you are
   useEffect(() => {
-    loadDummyData(cid);
-  }, [cid]);
+    if (!userId) return;
+    setLoadError("");
+    loadPazzaData(cid, currentUser).catch((e) => setLoadError(errorMessage(e)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cid, userId]);
 
   return (
     <div id="wd-pazza" className="border border-neutral-300 rounded-t-lg">
@@ -31,6 +41,14 @@ export default function PazzaLayout({
           </Suspense>
         )}
       </div>
+      {loadError && (
+        <p
+          id="wd-pazza-load-error"
+          className="m-0 bg-red-50 px-4 py-2 text-sm text-red-700"
+        >
+          Couldn&apos;t load Pazza: {loadError}
+        </p>
+      )}
       {children}
     </div>
   );

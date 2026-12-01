@@ -7,6 +7,7 @@ import { usePostsStore } from "../../../../store/postsStore";
 import { canEditPost, canSeePost } from "../viewModels/shared/visibility";
 import PostView from "./PostView";
 import PostFormView from "./postForm/PostFormView";
+import * as client from "../client";
 import ClassAtAGlanceView from "./glance/ClassAtAGlanceView";
 
 // Post Screen (PS): the right side of Q&A. What it shows depends on the URL:
@@ -18,7 +19,7 @@ export default function PostScreenView() {
   const searchParams = useSearchParams();
   const { currentUser } = useAccountContext();
   const posts = usePostsStore((state) => state.posts);
-  const viewPost = usePostsStore((state) => state.viewPost);
+  const updatePost = usePostsStore((state) => state.updatePost);
   const postId = searchParams.get("post");
   const isNew = searchParams.get("new") === "1";
   const isEdit = searchParams.get("edit") === "1";
@@ -26,10 +27,16 @@ export default function PostScreenView() {
   const post = postId ? posts.find((p) => p._id === postId) : undefined;
   const canSee = !!post && canSeePost(post, currentUser);
 
-  // Opening a post counts a view (once per user); the store ignores repeat views
+  // opening a post counts a view on the server, once per user
+  const alreadyViewed =
+    !!currentUser && !!post?.viewedBy.includes(currentUser._id);
   useEffect(() => {
-    if (postId && canSee && currentUser) viewPost(postId, currentUser._id);
-  }, [postId, canSee, currentUser, viewPost]);
+    if (!postId || !canSee || alreadyViewed) return;
+    client
+      .viewPost(postId)
+      .then(updatePost)
+      .catch(() => {});
+  }, [postId, canSee, alreadyViewed, updatePost]);
 
   if (isNew) {
     return <PostFormView />;

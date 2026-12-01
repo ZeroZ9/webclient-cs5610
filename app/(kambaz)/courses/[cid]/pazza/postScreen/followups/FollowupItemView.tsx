@@ -6,7 +6,13 @@ import { useAccountContext } from "../../../../../account/AccountContext";
 import { useFollowupsStore } from "../../../../../store/followupsStore";
 import { isInstructor, type Followup } from "../../../../../store/pazzaTypes";
 import { formatDateTime } from "../../viewModels/shared/dates";
-import { applyFollowupEdit, canEditFollowup } from "../../viewModels/followups/followups";
+import { canEditFollowup } from "../../viewModels/followups/followups";
+import { tryOrAlert } from "../../viewModels/shared/errors";
+import * as client from "../../client";
+import {
+  nameOf,
+  useCourseUsersStore,
+} from "../../../../../store/courseUsersStore";
 import { richTextClasses, sanitizeHtml } from "../../viewModels/shared/sanitize";
 import ContentFormView from "../ContentFormView";
 
@@ -21,23 +27,25 @@ export default function FollowupItemView({
   followup: Followup;
   children?: React.ReactNode;
 }) {
-  const { currentUser, users } = useAccountContext();
+  const { currentUser } = useAccountContext();
+  const users = useCourseUsersStore((state) => state.users);
   const updateFollowup = useFollowupsStore((state) => state.updateFollowup);
   const deleteFollowup = useFollowupsStore((state) => state.deleteFollowup);
   const [editing, setEditing] = useState(false);
 
   const author = users.find((u) => u._id === followup.author);
-  const authorName = author
-    ? `${author.firstName} ${author.lastName}`
-    : "Unknown user";
+  const authorName = nameOf(users, followup.author);
   const edited = followup.updatedAt > followup.createdAt;
   const isReply = followup.parent !== null;
   const canEdit = canEditFollowup(followup, currentUser);
 
-  const remove = () => {
+  const remove = async () => {
     const what = isReply ? "reply" : "discussion and its replies";
     if (!window.confirm(`Delete this ${what}? This cannot be undone.`)) return;
-    deleteFollowup(followup._id);
+    await tryOrAlert(async () => {
+      await client.deleteFollowup(followup._id);
+      deleteFollowup(followup._id);
+    });
   };
 
   return (
@@ -61,9 +69,13 @@ export default function FollowupItemView({
           label={isReply ? "Reply" : "Followup"}
           initial={followup.content}
           submitLabel="Save Changes"
-          onSubmit={(content) => {
-            updateFollowup(applyFollowupEdit(followup, content));
-            setEditing(false);
+          onSubmit={async (content) => {
+            const ok = await tryOrAlert(async () =>
+              updateFollowup(
+                await client.updateFollowup(followup._id, content),
+              ),
+            );
+            if (ok) setEditing(false);
           }}
           onCancel={() => setEditing(false)}
         />

@@ -5,12 +5,9 @@ import { useShallow } from "zustand/react/shallow";
 import { useAccountContext } from "../../../../../account/AccountContext";
 import { useFollowupsStore } from "../../../../../store/followupsStore";
 import type { Followup, Post } from "../../../../../store/pazzaTypes";
-import {
-  canResolve,
-  createFollowup,
-  repliesFor,
-  toggleResolved,
-} from "../../viewModels/followups/followups";
+import { canResolve, repliesFor } from "../../viewModels/followups/followups";
+import { tryOrAlert } from "../../viewModels/shared/errors";
+import * as client from "../../client";
 import ContentFormView from "../ContentFormView";
 import FollowupItemView from "./FollowupItemView";
 
@@ -42,7 +39,13 @@ export default function DiscussionView({
         aria-checked={discussion.resolved}
         aria-label="Resolved"
         disabled={!canResolve(discussion, post, currentUser)}
-        onClick={() => updateFollowup(toggleResolved(discussion))}
+        onClick={() =>
+          tryOrAlert(async () =>
+            updateFollowup(
+              await client.setResolved(discussion._id, !discussion.resolved),
+            ),
+          )
+        }
         className={`relative h-4 w-7 shrink-0 rounded-full border-0 p-0 transition-colors disabled:cursor-default disabled:opacity-60 ${
           discussion.resolved ? "bg-green-600" : "bg-neutral-300"
         }`}
@@ -90,16 +93,17 @@ export default function DiscussionView({
               id={`${id}-reply-form`}
               label="Reply"
               submitLabel="Reply"
-              onSubmit={(content) => {
-                addFollowup(
-                  createFollowup(
-                    post._id,
-                    discussion._id,
-                    currentUser._id,
-                    content,
+              onSubmit={async (content) => {
+                const ok = await tryOrAlert(async () =>
+                  addFollowup(
+                    await client.createFollowup(
+                      post._id,
+                      discussion._id,
+                      content,
+                    ),
                   ),
                 );
-                setReplying(false);
+                if (ok) setReplying(false);
               }}
               onCancel={() => setReplying(false)}
             />

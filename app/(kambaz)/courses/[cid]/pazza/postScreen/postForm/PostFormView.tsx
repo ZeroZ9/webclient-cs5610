@@ -11,13 +11,14 @@ import {
 import { useAccountContext } from "../../../../../account/AccountContext";
 import { usePostsStore } from "../../../../../store/postsStore";
 import { isInstructor, type Post } from "../../../../../store/pazzaTypes";
-import enrollmentsJson from "../../../../../database/enrollments.json";
+import { useCourseUsersStore } from "../../../../../store/courseUsersStore";
+import { tryOrAlert } from "../../viewModels/shared/errors";
+import * as client from "../../client";
 import { useShallow } from "zustand/react/shallow";
 import { useFoldersStore } from "../../../../../store/foldersStore";
 import {
-  applyDraftToPost,
-  createPostFromDraft,
   draftFromPost,
+  payloadFromDraft,
   emptyDraft,
   validateDraft,
   type PostDraft,
@@ -39,7 +40,8 @@ export default function PostFormView({ post }: { post?: Post }) {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { currentUser, users } = useAccountContext();
+  const { currentUser } = useAccountContext();
+  const users = useCourseUsersStore((state) => state.users);
   const addPost = usePostsStore((state) => state.addPost);
   const updatePost = usePostsStore((state) => state.updatePost);
   const folders = useFoldersStore(
@@ -65,14 +67,9 @@ export default function PostFormView({ post }: { post?: Post }) {
     );
   }
 
-  // TEMPORARY: the course roster from the local JSON, until the server provides it.
-  // Leave out the post's author (you don't share a post with yourself).
+  // the course roster from the server, minus the author (you don't share with yourself)
   const authorId = post?.author ?? currentUser._id;
-  const courseUsers = users.filter(
-    (user) =>
-      user._id !== authorId &&
-      enrollmentsJson.some((e) => e.course === cid && e.user === user._id),
-  );
+  const courseUsers = users.filter((user) => user._id !== authorId);
 
   // Cancel: drop ?new (back to Class at a Glance) or ?edit (back to the post),
   // keeping the rest of the URL such as the folder filter
@@ -81,20 +78,23 @@ export default function PostFormView({ post }: { post?: Post }) {
   const cancelQuery = cancelParams.toString();
   const cancelHref = cancelQuery ? `${pathname}?${cancelQuery}` : pathname;
 
-  const submit = () => {
+  // server first, the store keeps what it saved
+  const submit = async () => {
     const found = validateDraft(draft);
     setErrors(found);
     if (Object.keys(found).length > 0) return;
 
-    if (post) {
-      updatePost(applyDraftToPost(post, draft));
-      router.push(cancelHref); // back to the post
-      return;
-    }
-    const created = createPostFromDraft(draft, cid, currentUser._id);
-    addPost(created);
-    // Open the new post. Drop the folder filter so the new post is sure to be listed.
-    router.push(`${pathname}?post=${created._id}`);
+    await tryOrAlert(async () => {
+      if (post) {
+        updatePost(await client.updatePost(post._id, payloadFromDraft(draft)));
+        router.push(cancelHref); // back to the post
+        return;
+      }
+      const created = await client.createPost(cid, payloadFromDraft(draft));
+      addPost(created);
+      // open the new post, without the folder filter so it's sure to be listed
+      router.push(`${pathname}?post=${created._id}`);
+    });
   };
 
   const submitLabel = isEdit

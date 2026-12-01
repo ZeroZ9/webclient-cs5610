@@ -25,33 +25,3 @@ export const canStartAnswer = (role: AnswerRole, viewer: Viewer) =>
 export const canEditAnswer = (role: AnswerRole, viewer: Viewer) =>
   !!viewer &&
   (answerRoleFor(viewer.role) === role || isInstructor(viewer.role));
-
-export const createAnswer = (
-  postId: string,
-  role: AnswerRole,
-  userId: string,
-  content: string,
-): Answer => {
-  const now = new Date().toISOString();
-  return {
-    _id: crypto.randomUUID(),
-    post: postId,
-    author: userId,
-    role,
-    content,
-    createdAt: now,
-    updatedAt: now,
-  };
-};
-
-// shared answer, so the author becomes whoever edited it last
-export const applyAnswerEdit = (
-  answer: Answer,
-  content: string,
-  userId: string,
-): Answer => ({
-  ...answer,
-  content,
-  author: userId,
-  updatedAt: new Date().toISOString(),
-});

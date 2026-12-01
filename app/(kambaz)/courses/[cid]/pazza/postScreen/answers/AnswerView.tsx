@@ -1,6 +1,9 @@
 "use client";
 
-import { useAccountContext } from "../../../../../account/AccountContext";
+import {
+  nameOf,
+  useCourseUsersStore,
+} from "../../../../../store/courseUsersStore";
 import type { Answer } from "../../../../../store/pazzaTypes";
 import { formatDateTime } from "../../viewModels/shared/dates";
 import { richTextClasses, sanitizeHtml } from "../../viewModels/shared/sanitize";
@@ -19,11 +22,8 @@ export default function AnswerView({
   onEdit: () => void;
   onDelete: () => void;
 }) {
-  const { users } = useAccountContext();
-  const author = users.find((u) => u._id === answer.author);
-  const authorName = author
-    ? `${author.firstName} ${author.lastName}`
-    : "Unknown user";
+  const users = useCourseUsersStore((state) => state.users);
+  const authorName = nameOf(users, answer.author);
   const edited = answer.updatedAt > answer.createdAt;
 
   return (

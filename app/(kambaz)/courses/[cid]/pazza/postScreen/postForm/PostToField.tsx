@@ -1,4 +1,4 @@
-import type { User } from "../../../../../account/AccountContext";
+import type { CourseUser } from "../../../../../store/courseUsersStore";
 import {
   INSTRUCTORS,
   isInstructor,
@@ -19,7 +19,7 @@ export default function PostToField({
 }: {
   visibility: PostVisibility;
   visibleTo: string[];
-  courseUsers: User[]; // course roster, without the author
+  courseUsers: CourseUser[]; // course roster, without the author
   error?: string;
   onVisibilityChange: (visibility: PostVisibility) => void;
   onVisibleToChange: (visibleTo: string[]) => void;

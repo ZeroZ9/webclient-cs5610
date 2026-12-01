@@ -5,12 +5,12 @@ import { useAccountContext } from "../../../../../account/AccountContext";
 import { useAnswersStore } from "../../../../../store/answersStore";
 import type { AnswerRole, Post } from "../../../../../store/pazzaTypes";
 import {
-  applyAnswerEdit,
   canEditAnswer,
   canStartAnswer,
-  createAnswer,
   findAnswer,
 } from "../../viewModels/answers/answers";
+import { tryOrAlert } from "../../viewModels/shared/errors";
+import * as client from "../../client";
 import SectionView from "../SectionView";
 import ContentFormView from "../ContentFormView";
 import AnswerView from "./AnswerView";
@@ -44,17 +44,22 @@ export default function AnswerSectionView({
   const [editing, setEditing] = useState(false);
   const { id, title } = TEXT[role];
 
-  const submit = (content: string) => {
-    if (!currentUser) return;
-    if (answer) updateAnswer(applyAnswerEdit(answer, content, currentUser._id));
-    else addAnswer(createAnswer(post._id, role, currentUser._id, content));
-    setEditing(false);
+  // server first, then the store gets what the server saved
+  const submit = async (content: string) => {
+    const ok = await tryOrAlert(async () => {
+      if (answer) updateAnswer(await client.updateAnswer(answer._id, content));
+      else addAnswer(await client.createAnswer(post._id, content));
+    });
+    if (ok) setEditing(false);
   };
 
-  const remove = () => {
+  const remove = async () => {
     if (!answer) return;
     if (!window.confirm("Delete this answer? This cannot be undone.")) return;
-    deleteAnswer(answer._id);
+    await tryOrAlert(async () => {
+      await client.deleteAnswer(answer._id);
+      deleteAnswer(answer._id);
+    });
   };
 
   // the form, the answer, or an empty state

@@ -10,17 +10,18 @@ export default function AddFolderView({
   onAdd,
 }: {
   folders: Folder[];
-  onAdd: (name: string) => void;
+  // true when the server saved it
+  onAdd: (name: string) => Promise<boolean>;
 }) {
   const [name, setName] = useState("");
   const [error, setError] = useState("");
 
-  const add = () => {
+  // the input only clears once the server saved it
+  const add = async () => {
     const found = validateFolderName(name, folders);
     setError(found);
     if (found) return;
-    onAdd(name);
-    setName("");
+    if (await onAdd(name)) setName("");
   };
 
   return (

@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useParams } from "next/navigation";
 import { FaCheckCircle, FaExclamationCircle } from "react-icons/fa";
 import { useAccountContext } from "../../../../../account/AccountContext";
 import { usePostsStore } from "../../../../../store/postsStore";
 import { useAnswersStore } from "../../../../../store/answersStore";
 import { useFollowupsStore } from "../../../../../store/followupsStore";
-import * as coursesClient from "../../../../client";
+import { useCourseUsersStore } from "../../../../../store/courseUsersStore";
 import { canSeePost } from "../../viewModels/shared/visibility";
 import { classStats } from "../../viewModels/glance/glance";
 
@@ -18,7 +18,8 @@ export default function ClassAtAGlanceView() {
   const posts = usePostsStore((state) => state.posts);
   const answers = useAnswersStore((state) => state.answers);
   const followups = useFollowupsStore((state) => state.followups);
-  const [enrolled, setEnrolled] = useState<number | null>(null);
+  const users = useCourseUsersStore((state) => state.users);
+  const enrolled = users.filter((u) => u.role === "STUDENT").length;
 
   // only this course's posts that you're allowed to see
   const stats = useMemo(() => {
@@ -27,16 +28,6 @@ export default function ClassAtAGlanceView() {
     );
     return classStats(visible, answers, followups, currentUser?._id);
   }, [posts, answers, followups, cid, currentUser]);
-
-  // students come from the server's enrollments
-  useEffect(() => {
-    coursesClient
-      .findUsersForCourse(cid)
-      .then((users: { role: string }[]) =>
-        setEnrolled(users.filter((u) => u.role === "STUDENT").length),
-      )
-      .catch(() => setEnrolled(null));
-  }, [cid]);
 
   const statusLines = [
     {
@@ -80,7 +71,7 @@ export default function ClassAtAGlanceView() {
     {
       id: "wd-pazza-glance-enrolled",
       label: "students enrolled",
-      value: enrolled ?? "—",
+      value: enrolled,
     },
   ];
 

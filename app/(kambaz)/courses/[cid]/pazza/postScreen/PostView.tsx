@@ -14,6 +14,12 @@ import { usePostsStore } from "../../../../store/postsStore";
 import { useAnswersStore } from "../../../../store/answersStore";
 import { useFollowupsStore } from "../../../../store/followupsStore";
 import { useFoldersStore } from "../../../../store/foldersStore";
+import {
+  nameOf,
+  useCourseUsersStore,
+} from "../../../../store/courseUsersStore";
+import { tryOrAlert } from "../viewModels/shared/errors";
+import * as client from "../client";
 import { isInstructor, type Post } from "../../../../store/pazzaTypes";
 import { canEditPost } from "../viewModels/shared/visibility";
 import { richTextClasses, sanitizeHtml } from "../viewModels/shared/sanitize";
@@ -24,13 +30,12 @@ import FollowupSectionView from "./followups/FollowupSectionView";
 // One post on the right side: header, summary, details, folders, author, edit/actions,
 // then sections for answers (questions only) and followup discussions
 export default function PostView({ post }: { post: Post }) {
-  const { currentUser, users } = useAccountContext();
+  const { currentUser } = useAccountContext();
+  const users = useCourseUsersStore((state) => state.users);
   const [actionsOpen, setActionsOpen] = useState(false);
 
   const author = users.find((u) => u._id === post.author);
-  const authorName = author
-    ? `${author.firstName} ${author.lastName}`
-    : "Unknown user";
+  const authorName = nameOf(users, post.author);
   const byInstructor = isInstructor(author?.role);
   const canEdit = canEditPost(post, currentUser);
   const isQuestion = post.type === "QUESTION";
@@ -62,9 +67,12 @@ export default function PostView({ post }: { post: Post }) {
   };
   const editHref = hrefWith({ edit: "1" });
 
-  const onDelete = () => {
+  const onDelete = async () => {
     setActionsOpen(false);
     if (!window.confirm("Delete this post? This cannot be undone.")) return;
+    // the server also deletes its answers and followups
+    const ok = await tryOrAlert(() => client.deletePost(post._id));
+    if (!ok) return;
     deletePost(post._id);
     deleteAnswersForPost(post._id);
     deleteFollowupsForPost(post._id);

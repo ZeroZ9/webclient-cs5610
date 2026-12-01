@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useParams, usePathname, useSearchParams } from "next/navigation";
 import { useAccountContext } from "../../../../account/AccountContext";
+import { useCourseUsersStore } from "../../../../store/courseUsersStore";
 import { isInstructor } from "../../../../store/pazzaTypes";
 import { usePostsStore } from "../../../../store/postsStore";
 import { canSeePost } from "../viewModels/shared/visibility";
@@ -36,7 +37,8 @@ export default function SideBarView({
 
   const { cid } = useParams<{ cid: string }>();
   const allPosts = usePostsStore((state) => state.posts);
-  const { currentUser, users } = useAccountContext();
+  const { currentUser } = useAccountContext();
+  const users = useCourseUsersStore((state) => state.users);
   const roleOf = (userId: string) => users.find((u) => u._id === userId)?.role;
   const folder = searchParams.get("folder");
   const selectedPostId = searchParams.get("post");

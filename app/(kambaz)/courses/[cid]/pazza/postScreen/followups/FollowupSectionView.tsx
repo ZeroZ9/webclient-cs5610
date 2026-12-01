@@ -5,7 +5,9 @@ import { useShallow } from "zustand/react/shallow";
 import { useAccountContext } from "../../../../../account/AccountContext";
 import { useFollowupsStore } from "../../../../../store/followupsStore";
 import type { Post } from "../../../../../store/pazzaTypes";
-import { createFollowup, discussionsFor } from "../../viewModels/followups/followups";
+import { discussionsFor } from "../../viewModels/followups/followups";
+import { tryOrAlert } from "../../viewModels/shared/errors";
+import * as client from "../../client";
 import SectionView from "../SectionView";
 import ContentFormView from "../ContentFormView";
 import DiscussionView from "./DiscussionView";
@@ -44,11 +46,13 @@ export default function FollowupSectionView({ post }: { post: Post }) {
               id="wd-pazza-followup-new"
               label="Followup"
               submitLabel="Submit"
-              onSubmit={(content) => {
-                addFollowup(
-                  createFollowup(post._id, null, currentUser._id, content),
+              onSubmit={async (content) => {
+                const ok = await tryOrAlert(async () =>
+                  addFollowup(
+                    await client.createFollowup(post._id, null, content),
+                  ),
                 );
-                setStarting(false);
+                if (ok) setStarting(false);
               }}
               onCancel={() => setStarting(false)}
             />

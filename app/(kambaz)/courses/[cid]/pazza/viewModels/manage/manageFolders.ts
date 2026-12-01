@@ -19,18 +19,6 @@ export function validateFolderName(
   return taken ? "A folder with this name already exists" : "";
 }
 
-export const createFolder = (courseId: string, name: string): Folder => ({
-  _id: crypto.randomUUID(),
-  course: courseId,
-  name: name.trim(),
-});
-
-// rename keeps the _id, so posts in this folder stay in it
-export const renameFolder = (folder: Folder, name: string): Folder => ({
-  ...folder,
-  name: name.trim(),
-});
-
 // how many posts sit in each folder, shown next to the name
 export const postCountsByFolder = (posts: { folders: string[] }[]) => {
   const counts: Record<string, number> = {};

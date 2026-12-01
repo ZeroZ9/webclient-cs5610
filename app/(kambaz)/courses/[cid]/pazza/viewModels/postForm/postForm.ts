@@ -43,28 +43,15 @@ export function validateDraft(draft: PostDraft): PostDraftErrors {
   return errors;
 }
 
-// Turn a valid draft into a new Post
-export function createPostFromDraft(
-  draft: PostDraft,
-  courseId: string,
-  authorId: string,
-): Post {
-  const now = new Date().toISOString();
-  return {
-    _id: crypto.randomUUID(),
-    course: courseId,
-    type: draft.type,
-    summary: draft.summary.trim(),
-    details: draft.details,
-    folders: draft.folders,
-    author: authorId,
-    visibility: draft.visibility,
-    visibleTo: draft.visibility === "INDIVIDUAL" ? draft.visibleTo : [],
-    viewedBy: [],
-    createdAt: now,
-    updatedAt: now,
-  };
-}
+// what gets sent for both new and edit, the server fills in the rest
+export const payloadFromDraft = (draft: PostDraft) => ({
+  type: draft.type,
+  summary: draft.summary.trim(),
+  details: draft.details,
+  folders: draft.folders,
+  visibility: draft.visibility,
+  visibleTo: draft.visibility === "INDIVIDUAL" ? draft.visibleTo : [],
+});
 
 // Edit Post: start the form from an existing post
 export const draftFromPost = (post: Post): PostDraft => ({
@@ -75,21 +62,6 @@ export const draftFromPost = (post: Post): PostDraft => ({
   summary: post.summary,
   details: post.details,
 });
-
-// Edit Post: the post with the draft's changes.
-// Keeps _id, course, author, createdAt and viewedBy; updatedAt becomes now.
-export function applyDraftToPost(post: Post, draft: PostDraft): Post {
-  return {
-    ...post,
-    type: draft.type,
-    summary: draft.summary.trim(),
-    details: draft.details,
-    folders: draft.folders,
-    visibility: draft.visibility,
-    visibleTo: draft.visibility === "INDIVIDUAL" ? draft.visibleTo : [],
-    updatedAt: new Date().toISOString(),
-  };
-}
 
 // Add the value if missing, remove it if present (for checkbox lists)
 export const toggleValue = (list: string[], value: string) =>

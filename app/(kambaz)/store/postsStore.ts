@@ -4,7 +4,7 @@ import { create } from "zustand";
 import type { Post } from "./pazzaTypes";
 
 // Pazza posts for every course the user has opened.
-// For now Pazza's page seeds each course with dummy posts; later it loads them from the server.
+// Filled from the server by loadPazzaData.
 type PostsStore = {
   posts: Post[];
   // Replace one course's posts (other courses are kept)
@@ -12,8 +12,6 @@ type PostsStore = {
   addPost: (post: Post) => void;
   updatePost: (post: Post) => void;
   deletePost: (postId: string) => void;
-  // Count a view: adds the user to viewedBy once
-  viewPost: (postId: string, userId: string) => void;
   // deleted folders get taken off every post
   removeFoldersFromPosts: (folderIds: string[]) => void;
 };
@@ -31,14 +29,6 @@ export const usePostsStore = create<PostsStore>((set) => ({
     })),
   deletePost: (postId) =>
     set((state) => ({ posts: state.posts.filter((p) => p._id !== postId) })),
-  viewPost: (postId, userId) =>
-    set((state) => ({
-      posts: state.posts.map((p) =>
-        p._id === postId && !p.viewedBy.includes(userId)
-          ? { ...p, viewedBy: [...p.viewedBy, userId] }
-          : p,
-      ),
-    })),
   removeFoldersFromPosts: (folderIds) =>
     set((state) => ({
       posts: state.posts.map((p) =>
