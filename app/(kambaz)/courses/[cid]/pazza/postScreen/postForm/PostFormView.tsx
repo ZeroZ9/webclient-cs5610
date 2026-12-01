@@ -145,6 +145,7 @@ export default function PostFormView({ post }: { post?: Post }) {
       <FormRow label="Details" error={errors.details}>
         <RichTextEditor
           id="wd-pazza-post-details-input"
+          placeholder="Write the details of your question or note..."
           value={draft.details}
           onChange={(details) => update({ details })}
           invalid={!!errors.details}

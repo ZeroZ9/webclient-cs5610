@@ -40,7 +40,7 @@ export default function FollowupItemView({
   const canEdit = canEditFollowup(followup, currentUser);
 
   const remove = async () => {
-    const what = isReply ? "reply" : "discussion and its replies";
+    const what = isReply ? "reply and the replies under it" : "discussion and its replies";
     if (!window.confirm(`Delete this ${what}? This cannot be undone.`)) return;
     await tryOrAlert(async () => {
       await client.deleteFollowup(followup._id);

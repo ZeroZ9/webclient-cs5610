@@ -1,17 +1,16 @@
 "use client";
 
-import { useState } from "react";
-import { useShallow } from "zustand/react/shallow";
 import { useAccountContext } from "../../../../../account/AccountContext";
 import { useFollowupsStore } from "../../../../../store/followupsStore";
 import type { Followup, Post } from "../../../../../store/pazzaTypes";
-import { canResolve, repliesFor } from "../../viewModels/followups/followups";
+import { canResolve } from "../../viewModels/followups/followups";
 import { tryOrAlert } from "../../viewModels/shared/errors";
 import * as client from "../../client";
-import ContentFormView from "../ContentFormView";
 import FollowupItemView from "./FollowupItemView";
+import ReplyListView from "./ReplyListView";
+import ReplyBoxView from "./ReplyBoxView";
 
-// one discussion: the resolved toggle, its replies, and a reply box
+// one discussion: the resolved toggle, its reply tree, and a reply box
 export default function DiscussionView({
   post,
   discussion,
@@ -20,13 +19,7 @@ export default function DiscussionView({
   discussion: Followup;
 }) {
   const { currentUser } = useAccountContext();
-  // useShallow since repliesFor builds a new array every time
-  const replies = useFollowupsStore(
-    useShallow((state) => repliesFor(state.followups, discussion._id)),
-  );
-  const addFollowup = useFollowupsStore((state) => state.addFollowup);
   const updateFollowup = useFollowupsStore((state) => state.updateFollowup);
-  const [replying, setReplying] = useState(false);
   const id = `wd-pazza-followup-${discussion._id}`;
 
   // switch on the left, text on the right; only who can resolve flips it
@@ -72,53 +65,17 @@ export default function DiscussionView({
         {toggle}
       </FollowupItemView>
 
-      {/* replies, indented under the discussion */}
-      {replies.length > 0 && (
-        <ul className="m-0 flex list-none flex-col gap-3 border-l-2 ml-5 border-neutral-200 ps-4">
-          {replies.map((reply) => (
-            <li key={reply._id}>
-              <FollowupItemView
-                id={`wd-pazza-reply-${reply._id}`}
-                followup={reply}
-              />
-            </li>
-          ))}
-        </ul>
-      )}
+      {/* replies, and replies to replies, indented under the discussion */}
+      <ReplyListView postId={post._id} parentId={discussion._id} />
 
-      {currentUser && (
-        <div className="ps-4">
-          {replying ? (
-            <ContentFormView
-              id={`${id}-reply-form`}
-              label="Reply"
-              submitLabel="Reply"
-              onSubmit={async (content) => {
-                const ok = await tryOrAlert(async () =>
-                  addFollowup(
-                    await client.createFollowup(
-                      post._id,
-                      discussion._id,
-                      content,
-                    ),
-                  ),
-                );
-                if (ok) setReplying(false);
-              }}
-              onCancel={() => setReplying(false)}
-            />
-          ) : (
-            <button
-              type="button"
-              id={`${id}-reply`}
-              onClick={() => setReplying(true)}
-              className="w-full rounded border border-neutral-300 bg-white px-3 py-1.5 text-left text-sm text-neutral-500 hover:bg-neutral-50"
-            >
-              Reply to this followup discussion
-            </button>
-          )}
-        </div>
-      )}
+      <div className="ps-4">
+        <ReplyBoxView
+          id={`${id}-reply`}
+          postId={post._id}
+          parentId={discussion._id}
+          prompt="Reply to this followup discussion"
+        />
+      </div>
     </li>
   );
 }

@@ -7,6 +7,7 @@ import RichTextEditor from "./RichTextEditor";
 export default function ContentFormView({
   id,
   label,
+  placeholder,
   initial = "",
   submitLabel,
   onSubmit,
@@ -14,6 +15,7 @@ export default function ContentFormView({
 }: {
   id: string;
   label: string;
+  placeholder?: string;
   initial?: string;
   submitLabel: string;
   onSubmit: (content: string) => void;
@@ -35,6 +37,7 @@ export default function ContentFormView({
       <RichTextEditor
         id={`${id}-input`}
         label={label}
+        placeholder={placeholder ?? `Write your ${label.toLowerCase()}...`}
         value={content}
         onChange={(html) => {
           setContent(html);

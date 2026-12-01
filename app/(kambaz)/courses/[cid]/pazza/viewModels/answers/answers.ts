@@ -6,22 +6,24 @@ import {
 
 type Viewer = { _id: string; role: string } | null;
 
-// faculty, ta and admin write the instructors' answer, everyone else the students' one
+// faculty, ta and admin answer as instructors, everyone else as students
 export const answerRoleFor = (role: string | undefined | null): AnswerRole =>
   isInstructor(role) ? "INSTRUCTOR" : "STUDENT";
 
-// the one shared answer of a post for a role, if someone started it
-export const findAnswer = (
+// every answer of a post for one section, oldest first
+export const answersFor = (
   answers: Answer[],
   postId: string,
   role: AnswerRole,
-) => answers.find((a) => a.post === postId && a.role === role);
+) =>
+  answers
+    .filter((a) => a.post === postId && a.role === role)
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 
-// only your own group starts the answer
-export const canStartAnswer = (role: AnswerRole, viewer: Viewer) =>
+// students add to student's answers, instructors to instructor's answers
+export const canAddAnswer = (role: AnswerRole, viewer: Viewer) =>
   !!viewer && answerRoleFor(viewer.role) === role;
 
-// your group edits it, instructors can also fix the students' answer
-export const canEditAnswer = (role: AnswerRole, viewer: Viewer) =>
-  !!viewer &&
-  (answerRoleFor(viewer.role) === role || isInstructor(viewer.role));
+// the author or an instructor edits or deletes an answer
+export const canEditAnswer = (answer: Answer, viewer: Viewer) =>
+  !!viewer && (answer.author === viewer._id || isInstructor(viewer.role));

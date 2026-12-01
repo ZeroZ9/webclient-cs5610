@@ -47,9 +47,14 @@ export default function PostListItem({
       >
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 truncate text-sm font-bold">
-            {byInstructor && (
+            {/* who wrote it, the spec wants student or instructor shown */}
+            {byInstructor ? (
               <span className="me-1 rounded bg-amber-100 px-1 text-xs font-medium text-amber-800">
                 Instr
+              </span>
+            ) : (
+              <span className="me-1 rounded bg-sky-100 px-1 text-xs font-medium text-sky-800">
+                Student
               </span>
             )}
             {post.visibility === "INDIVIDUAL" && (

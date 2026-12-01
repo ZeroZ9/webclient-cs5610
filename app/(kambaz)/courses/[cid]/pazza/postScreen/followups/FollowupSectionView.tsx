@@ -45,6 +45,7 @@ export default function FollowupSectionView({ post }: { post: Post }) {
             <ContentFormView
               id="wd-pazza-followup-new"
               label="Followup"
+              placeholder="Start a new followup discussion..."
               submitLabel="Submit"
               onSubmit={async (content) => {
                 const ok = await tryOrAlert(async () =>

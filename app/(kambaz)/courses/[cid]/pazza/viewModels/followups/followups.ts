@@ -15,9 +15,9 @@ export const discussionsFor = (followups: Followup[], postId: string) =>
     .filter((f) => f.post === postId && f.parent === null)
     .sort(byOldest);
 
-// replies under one discussion, oldest first
-export const repliesFor = (followups: Followup[], discussionId: string) =>
-  followups.filter((f) => f.parent === discussionId).sort(byOldest);
+// direct replies to a discussion or a reply, oldest first
+export const repliesFor = (followups: Followup[], parentId: string) =>
+  followups.filter((f) => f.parent === parentId).sort(byOldest);
 
 // author or instructors edit and delete
 export const canEditFollowup = (followup: Followup, viewer: Viewer) =>

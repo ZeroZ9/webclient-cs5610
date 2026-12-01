@@ -1,32 +1,27 @@
 "use client";
 
 import { useState } from "react";
+import { useShallow } from "zustand/react/shallow";
 import { useAccountContext } from "../../../../../account/AccountContext";
 import { useAnswersStore } from "../../../../../store/answersStore";
 import type { AnswerRole, Post } from "../../../../../store/pazzaTypes";
-import {
-  canEditAnswer,
-  canStartAnswer,
-  findAnswer,
-} from "../../viewModels/answers/answers";
+import { answersFor, canAddAnswer } from "../../viewModels/answers/answers";
 import { tryOrAlert } from "../../viewModels/shared/errors";
 import * as client from "../../client";
 import SectionView from "../SectionView";
 import ContentFormView from "../ContentFormView";
-import AnswerView from "./AnswerView";
+import AnswerItemView from "./AnswerItemView";
 
+// labels from the spec
 const TEXT = {
-  STUDENT: {
-    id: "wd-pazza-student-answer",
-    title: "the students' answer",
-  },
+  STUDENT: { id: "wd-pazza-student-answers", title: "Student's Answers" },
   INSTRUCTOR: {
-    id: "wd-pazza-instructor-answer",
-    title: "the instructors' answer",
+    id: "wd-pazza-instructor-answers",
+    title: "Instructor's Answers",
   },
 };
 
-// one section (students' or instructors'): show the answer, start it, or edit it
+// one section: every answer for this role, then a box to add one
 export default function AnswerSectionView({
   post,
   role,
@@ -35,76 +30,62 @@ export default function AnswerSectionView({
   role: AnswerRole;
 }) {
   const { currentUser } = useAccountContext();
-  const answer = useAnswersStore((state) =>
-    findAnswer(state.answers, post._id, role),
+  // useShallow since answersFor builds a new array every time
+  const answers = useAnswersStore(
+    useShallow((state) => answersFor(state.answers, post._id, role)),
   );
   const addAnswer = useAnswersStore((state) => state.addAnswer);
-  const updateAnswer = useAnswersStore((state) => state.updateAnswer);
-  const deleteAnswer = useAnswersStore((state) => state.deleteAnswer);
-  const [editing, setEditing] = useState(false);
+  const [adding, setAdding] = useState(false);
   const { id, title } = TEXT[role];
+  const canAdd = canAddAnswer(role, currentUser);
 
-  // server first, then the store gets what the server saved
   const submit = async (content: string) => {
-    const ok = await tryOrAlert(async () => {
-      if (answer) updateAnswer(await client.updateAnswer(answer._id, content));
-      else addAnswer(await client.createAnswer(post._id, content));
-    });
-    if (ok) setEditing(false);
-  };
-
-  const remove = async () => {
-    if (!answer) return;
-    if (!window.confirm("Delete this answer? This cannot be undone.")) return;
-    await tryOrAlert(async () => {
-      await client.deleteAnswer(answer._id);
-      deleteAnswer(answer._id);
-    });
-  };
-
-  // the form, the answer, or an empty state
-  const body = () => {
-    if (editing) {
-      return (
-        <ContentFormView
-          id={`${id}-form`}
-          label="Answer"
-          initial={answer?.content}
-          submitLabel={answer ? "Save Changes" : "Submit"}
-          onSubmit={submit}
-          onCancel={() => setEditing(false)}
-        />
-      );
-    }
-    if (answer) {
-      return (
-        <AnswerView
-          id={`${id}-view`}
-          answer={answer}
-          canEdit={canEditAnswer(role, currentUser)}
-          onEdit={() => setEditing(true)}
-          onDelete={remove}
-        />
-      );
-    }
-    if (canStartAnswer(role, currentUser)) {
-      return (
-        <button
-          type="button"
-          id={`${id}-start`}
-          onClick={() => setEditing(true)}
-          className="w-full rounded border border-dashed border-neutral-300 bg-white px-3 py-2 text-left text-sm text-neutral-500 hover:bg-neutral-50"
-        >
-          answer
-        </button>
-      );
-    }
-    return <p className="m-0 text-sm text-neutral-500">No answer yet.</p>;
+    const ok = await tryOrAlert(async () =>
+      addAnswer(await client.createAnswer(post._id, content)),
+    );
+    if (ok) setAdding(false);
   };
 
   return (
     <SectionView id={id} title={title}>
-      {body()}
+      <div className="flex flex-col gap-4">
+        {answers.length > 0 && (
+          <ul className="m-0 flex list-none flex-col gap-4 p-0">
+            {answers.map((answer) => (
+              <li
+                key={answer._id}
+                className="border-b border-neutral-200 pb-4 last:border-b-0 last:pb-0"
+              >
+                <AnswerItemView answer={answer} />
+              </li>
+            ))}
+          </ul>
+        )}
+        {answers.length === 0 && !canAdd && (
+          <p className="m-0 text-sm text-neutral-500">No answers yet.</p>
+        )}
+
+        {canAdd &&
+          (adding ? (
+            <ContentFormView
+              id={`${id}-form`}
+              label="Answer"
+              placeholder="Write your answer..."
+              submitLabel="Submit"
+              onSubmit={submit}
+              onCancel={() => setAdding(false)}
+            />
+          ) : (
+            <button
+              type="button"
+              id={`${id}-add`}
+              onClick={() => setAdding(true)}
+              className="w-full rounded border border-dashed border-neutral-300 bg-white px-3 py-2 text-left text-sm text-neutral-500 hover:bg-neutral-50"
+            >
+              {answers.length > 0 ? "add another answer" : "answer"}
+            </button>
+          ))}
+      </div>
     </SectionView>
   );
 }

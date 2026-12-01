@@ -10,7 +10,7 @@ type FollowupsStore = {
   setFollowups: (postIds: string[], followups: Followup[]) => void;
   addFollowup: (followup: Followup) => void;
   updateFollowup: (followup: Followup) => void;
-  // deleting a discussion also deletes its replies
+  // deleting a followup also deletes the replies under it
   deleteFollowup: (followupId: string) => void;
   // used when a post gets deleted
   deleteFollowupsForPost: (postId: string) => void;
@@ -33,12 +33,21 @@ export const useFollowupsStore = create<FollowupsStore>((set) => ({
         f._id === followup._id ? followup : f,
       ),
     })),
+  // takes every reply under it too, however deep
   deleteFollowup: (followupId) =>
-    set((state) => ({
-      followups: state.followups.filter(
-        (f) => f._id !== followupId && f.parent !== followupId,
-      ),
-    })),
+    set((state) => {
+      const gone = new Set([followupId]);
+      let grew = true;
+      while (grew) {
+        grew = false;
+        for (const f of state.followups)
+          if (f.parent && gone.has(f.parent) && !gone.has(f._id)) {
+            gone.add(f._id);
+            grew = true;
+          }
+      }
+      return { followups: state.followups.filter((f) => !gone.has(f._id)) };
+    }),
   deleteFollowupsForPost: (postId) =>
     set((state) => ({
       followups: state.followups.filter((f) => f.post !== postId),

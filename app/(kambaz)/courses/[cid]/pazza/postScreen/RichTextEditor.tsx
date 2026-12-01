@@ -2,6 +2,7 @@
 
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
+import { Placeholder } from "@tiptap/extensions";
 import {
   FaBold,
   FaCode,
@@ -12,6 +13,7 @@ import {
   FaStrikethrough,
 } from "react-icons/fa";
 import { richTextClasses } from "../viewModels/shared/sanitize";
+import "./richText.css";
 
 // Rich Text Editor (RTE) built on TipTap. Reused later for answers.
 // value/onChange work like a normal input, but the value is HTML.
@@ -20,16 +22,18 @@ export default function RichTextEditor({
   value,
   onChange,
   label = "Details",
+  placeholder = "",
   invalid = false,
 }: {
   id: string;
   label?: string;
+  placeholder?: string;
   value: string;
   onChange: (html: string) => void;
   invalid?: boolean;
 }) {
   const editor = useEditor({
-    extensions: [StarterKit],
+    extensions: [StarterKit, Placeholder.configure({ placeholder })],
     content: value,
     // Next.js renders on the server first; let TipTap wait for the browser
     immediatelyRender: false,
