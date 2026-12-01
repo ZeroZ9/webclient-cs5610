@@ -27,13 +27,13 @@ export default function AnswerView({
   const edited = answer.updatedAt > answer.createdAt;
 
   return (
-    <div id={id} className="flex flex-col gap-3">
+    <div id={id} className="flex flex-col gap-0.5">
       <div
         className={richTextClasses}
         dangerouslySetInnerHTML={{ __html: sanitizeHtml(answer.content) }}
       />
       {/* same button style as the question, edit + delete on the right */}
-      <div className="flex flex-wrap items-center gap-2 border-t border-neutral-200 pt-3 text-xs text-neutral-500">
+      <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-500">
         <span>
           {edited ? "Updated" : "Answered"} {formatDateTime(answer.updatedAt)}{" "}
           by <span className="font-medium text-neutral-700">{authorName}</span>

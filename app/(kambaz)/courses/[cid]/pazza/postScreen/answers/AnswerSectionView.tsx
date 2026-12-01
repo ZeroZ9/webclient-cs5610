@@ -12,12 +12,17 @@ import SectionView from "../SectionView";
 import ContentFormView from "../ContentFormView";
 import AnswerItemView from "./AnswerItemView";
 
-// labels from the spec
+// labels from the spec, light green for students, light yellow for instructors
 const TEXT = {
-  STUDENT: { id: "wd-pazza-student-answers", title: "Student's Answers" },
+  STUDENT: {
+    id: "wd-pazza-student-answers",
+    title: "Student's Answers",
+    bg: "bg-green-50",
+  },
   INSTRUCTOR: {
     id: "wd-pazza-instructor-answers",
     title: "Instructor's Answers",
+    bg: "bg-yellow-50",
   },
 };
 
@@ -36,7 +41,7 @@ export default function AnswerSectionView({
   );
   const addAnswer = useAnswersStore((state) => state.addAnswer);
   const [adding, setAdding] = useState(false);
-  const { id, title } = TEXT[role];
+  const { id, title, bg } = TEXT[role];
   const canAdd = canAddAnswer(role, currentUser);
 
   const submit = async (content: string) => {
@@ -47,10 +52,10 @@ export default function AnswerSectionView({
   };
 
   return (
-    <SectionView id={id} title={title}>
+    <SectionView id={id} title={title} bg={bg}>
       <div className="flex flex-col gap-4">
         {answers.length > 0 && (
-          <ul className="m-0 flex list-none flex-col gap-4 p-0">
+          <ul className="m-0 flex list-none flex-col gap-1 p-0">
             {answers.map((answer) => (
               <li
                 key={answer._id}
@@ -80,7 +85,7 @@ export default function AnswerSectionView({
               type="button"
               id={`${id}-add`}
               onClick={() => setAdding(true)}
-              className="w-full rounded border border-dashed border-neutral-300 bg-white px-3 py-2 text-left text-sm text-neutral-500 hover:bg-neutral-50"
+              className="w-full rounded border border-dashed border-neutral-300 bg-neutral-100  px-3 py-2 text-left text-sm text-neutral-500 hover:bg-neutral-50"
             >
               {answers.length > 0 ? "add another answer" : "answer"}
             </button>
