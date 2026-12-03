@@ -22,7 +22,7 @@ export default function Connection() {
     setError("");
     try {
       const response = await axios.get<ConnectionStatus>(
-        `${HTTP_SERVER}/lab6/connection`,
+        `${HTTP_SERVER}/lab6/status`,
       );
       setStatus(response.data);
     } catch {
